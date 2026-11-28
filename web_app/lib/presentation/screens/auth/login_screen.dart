@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -773,7 +774,16 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
     } on FirebaseAuthException catch (e) {
       setState(() { _loading = false; _error = _firebaseMsg(e.code); });
     } catch (e) {
-      final msg = e.toString().toLowerCase();
+      String msg = e.toString().toLowerCase();
+      // Extract message from DioException response body
+      if (e is DioException && e.response?.data != null) {
+        try {
+          final data = e.response!.data;
+          if (data is Map) {
+            msg = (data['message']?.toString() ?? '').toLowerCase();
+          }
+        } catch (_) {}
+      }
       if (msg.contains('verify your email')) {
         // Registration succeeded — backend just requires email verification before login.
         // Do NOT delete the Firebase account.
