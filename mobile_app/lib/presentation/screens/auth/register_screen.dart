@@ -82,6 +82,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ));
       }
     } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('verify your email')) {
+        // Registration succeeded — backend requires email verification before login.
+        // Navigate to verify-email screen instead of showing an error.
+        if (mounted) {
+          context.go('${AppRoutes.verifyEmail}?email=${Uri.encodeComponent(_emailCtrl.text.trim())}');
+        }
+        return;
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(e.toString().replaceAll('Exception: ', '')),
