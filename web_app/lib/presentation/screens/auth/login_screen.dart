@@ -677,9 +677,10 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
   final _passwordCtrl  = TextEditingController();
   final _confirmCtrl   = TextEditingController();
 
-  bool    _obscure     = true;
-  bool    _obscureConf = true;
-  bool    _loading     = false;
+  bool    _obscure              = true;
+  bool    _obscureConf          = true;
+  bool    _loading              = false;
+  bool    _registrationSuccess  = false;
   String? _error;
   String? _selectedDeptId;
   String? _selectedUniversityId;
@@ -762,7 +763,46 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
     } on FirebaseAuthException catch (e) {
       setState(() { _loading = false; _error = _firebaseMsg(e.code); });
     } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('verify your email')) {
+        // Registration succeeded — backend just requires email verification before login.
+        // Do NOT delete the Firebase account.
+        setState(() {
+          _loading              = false;
+          _registrationSuccess  = true;
+          _error                = null;
+        });
+        return;
+      }
       setState(() { _loading = false; _error = 'Registration failed. Please try again.'; });
+    }
+  }
+
+  Future<void> _resendVerificationEmail(String email) async {
+    try {
+      final api = ref.read(apiClientProvider);
+      await api.post(ApiConstants.resendVerification, data: {'email': email});
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Verification email sent. Check your inbox.',
+            style: TextStyle(fontFamily: 'Nunito'),
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not resend email. Please try again later.',
+            style: TextStyle(fontFamily: 'Nunito'),
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
   }
 
@@ -986,7 +1026,13 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
               },
             ),
 
-            if (_error != null) ...[
+            if (_registrationSuccess) ...[
+              const SizedBox(height: 10),
+              _SuccessBox(
+                message: 'Registration successful! We sent a verification email to your inbox. Please verify before logging in.',
+                onResend: () => _resendVerificationEmail(_emailCtrl.text.trim()),
+              ),
+            ] else if (_error != null) ...[
               const SizedBox(height: 10),
               _ErrorBox(message: _error!),
             ],
@@ -1121,3 +1167,58 @@ class _ErrorBox extends StatelessWidget {
     );
   }
 }
+
+// ── Success box ───────────────────────────────────────────────────────────────
+class _SuccessBox extends StatelessWidget {
+  final String message;
+  final VoidCallback onResend;
+  const _SuccessBox({required this.message, required this.onResend});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.success.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.check_circle_outline, color: AppColors.success, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: AppColors.success,
+                    fontSize: 13,
+                    fontFamily: 'Nunito',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: onResend,
+            child: const Text(
+              'Resend verification email',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 13,
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
