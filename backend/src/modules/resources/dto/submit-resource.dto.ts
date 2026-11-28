@@ -13,7 +13,8 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import sanitizeHtml from 'sanitize-html';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sanitizeHtml = require('sanitize-html') as (input: string, options?: object) => string;
 import { ResourceType } from '../entities/resource.entity';
 
 export class SubmitResourceDto {

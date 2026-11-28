@@ -1,7 +1,8 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import sanitizeHtml from 'sanitize-html';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sanitizeHtml = require('sanitize-html') as (input: string, options?: object) => string;
 
 export class PostAnswerDto {
   @ApiProperty()
