@@ -165,6 +165,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // 2. Backend token exchange
       final resp = await _api.post(ApiConstants.login, data: {
         'idToken': firebaseToken,
+        'email': email,
       });
 
       final body = resp.data as Map<String, dynamic>;

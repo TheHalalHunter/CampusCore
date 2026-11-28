@@ -734,6 +734,7 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
       final api  = ref.read(apiClientProvider);
       final resp = await api.post(ApiConstants.login, data: {
         'idToken':       firebaseToken,
+        'email':         _emailCtrl.text.trim(),
         'fullName':      '${_firstNameCtrl.text.trim()} ${_lastNameCtrl.text.trim()}',
         'departmentId':  _selectedDeptId,
         'academicLevel': _selectedLevel,
