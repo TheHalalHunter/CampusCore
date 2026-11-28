@@ -167,7 +167,8 @@ export class AuthService {
           'Auth service temporarily unavailable — Firebase not configured. Please contact support.',
         );
       }
-      this.recordFailedAttempt('unknown');
+      // Record failed attempt using email from DTO if available
+      this.recordFailedAttempt(dto.email ?? 'unknown', ip);
       throw new UnauthorizedException('Invalid or expired token. Please sign in again.');
     }
 
