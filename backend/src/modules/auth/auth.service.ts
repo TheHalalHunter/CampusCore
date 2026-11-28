@@ -94,7 +94,7 @@ export class AuthService {
   private readonly RESEND_MAX = 3;
   private readonly RESEND_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
-  private checkAccountLockout(email: string): void {
+  public checkAccountLockout(email: string): void {
     const record = this.failedLoginMap.get(email);
     if (!record) return;
     const now = Date.now();
@@ -110,7 +110,7 @@ export class AuthService {
     }
   }
 
-  private recordFailedAttempt(email: string, ip?: string): void {
+  public recordFailedAttempt(email: string, ip?: string): void {
     const now = Date.now();
     const record = this.failedLoginMap.get(email);
     if (!record || now - record.firstAttempt > this.LOCKOUT_WINDOW_MS) {
@@ -405,6 +405,34 @@ export class AuthService {
     const verificationToken = this.generateEmailVerificationToken(user);
     await this.emailService.sendVerificationEmail(user.email, verificationToken);
     return { message: 'If that email is registered and unverified, a new link has been sent.' };
+  }
+
+  /**
+   * Report a client-side Firebase login failure for brute-force tracking.
+   * Never throws — always returns a plain object.
+   */
+  reportFailedLogin(
+    email: string | undefined,
+    reason: string | undefined,
+    ip?: string,
+  ): { locked: boolean; message: string } {
+    try {
+      if (!email) {
+        return { locked: false, message: 'No email provided' };
+      }
+      try {
+        this.checkAccountLockout(email);
+      } catch (e) {
+        if (e instanceof HttpException && e.getStatus() === HttpStatus.TOO_MANY_REQUESTS) {
+          return { locked: true, message: 'Account is locked' };
+        }
+        throw e;
+      }
+      this.recordFailedAttempt(email, ip);
+      return { locked: false, message: 'Recorded' };
+    } catch {
+      return { locked: false, message: 'Recorded' };
+    }
   }
 
   // ─── Private helpers ───────────────────────────────────────────────────────

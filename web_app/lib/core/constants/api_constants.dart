@@ -6,6 +6,7 @@ class ApiConstants {
   static const String login                = '/auth/login';
   static const String verifyEmail          = '/auth/verify-email';
   static const String resendVerification   = '/auth/resend-verification';
+  static const String reportFailedLogin    = '/auth/report-failed-login';
   static const String me    = '/users/me';
 
   // Users / Profile

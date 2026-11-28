@@ -16,6 +16,7 @@ import { AuthService } from './auth.service';
 import { FirebaseAuthDto } from './dto/firebase-auth.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ReportFailedLoginDto } from './dto/report-failed-login.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -105,5 +106,15 @@ export class AuthController {
   @ApiOperation({ summary: 'Resend email verification link (max 3/hour per email)' })
   async resendVerification(@Body() dto: ResendVerificationDto) {
     return this.authService.resendVerificationEmail(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('report-failed-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Report a client-side Firebase login failure for brute-force tracking' })
+  async reportFailedLogin(@Body() dto: ReportFailedLoginDto, @Req() req: Request) {
+    const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ?? req.ip;
+    return this.authService.reportFailedLogin(dto.email, dto.reason, ip);
   }
 }

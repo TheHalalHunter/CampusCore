@@ -36,6 +36,16 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
 
       state = AsyncValue.data(credential.user);
     } on FirebaseAuthException catch (e) {
+      // Report to backend for brute-force tracking — fail silently
+      () async {
+        try {
+          final apiClient = ref.read(apiClientProvider);
+          await apiClient.post(ApiConstants.reportFailedLogin, data: {
+            'email': email,
+            'reason': e.code,
+          });
+        } catch (_) {}
+      }();
       String message;
       switch (e.code) {
         case 'user-not-found':

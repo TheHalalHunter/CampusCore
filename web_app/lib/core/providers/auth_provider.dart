@@ -190,6 +190,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = AuthState(user: user, initialized: true);
       return null; // success
     } on FirebaseAuthException catch (e) {
+      // Report to backend for brute-force tracking — fail silently
+      () async {
+        try {
+          await _api.post(ApiConstants.reportFailedLogin, data: {
+            'email': email,
+            'reason': e.code,
+          });
+        } catch (_) {}
+      }();
       final msg = _firebaseMsg(e.code);
       state = state.copyWith(isLoading: false, error: msg);
       return msg;
