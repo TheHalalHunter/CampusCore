@@ -740,10 +740,20 @@ class _SignUpFormState extends ConsumerState<_SignUpForm> {
 
       final body = resp.data as Map<String, dynamic>;
       if (body['success'] != true) {
+        final message = body['message']?.toString() ?? 'Registration failed.';
+        // Check if backend blocked login due to email verification requirement
+        if (message.toLowerCase().contains('verify your email')) {
+          setState(() {
+            _loading             = false;
+            _registrationSuccess = true;
+            _error               = null;
+          });
+          return;
+        }
         await credential.user?.delete(); // rollback Firebase account
         setState(() {
           _loading = false;
-          _error   = body['message']?.toString() ?? 'Registration failed.';
+          _error   = message;
         });
         return;
       }
