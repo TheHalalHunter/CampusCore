@@ -21,13 +21,13 @@ final homeDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   await Future.wait([
     api.get(ApiConstants.courses,
         params: user?.departmentId != null ? {'departmentId': user!.departmentId} : null)
-        .then((r) => coursesResp = r).catchError((_) {}),
+        .then<void>((r) { coursesResp = r; }).catchError((_) {}),
     api.get(ApiConstants.resources)
-        .then((r) => resourcesResp = r).catchError((_) {}),
+        .then<void>((r) { resourcesResp = r; }).catchError((_) {}),
     api.get(ApiConstants.questions, params: {'limit': '3'})
-        .then((r) => questionsResp = r).catchError((_) {}),
+        .then<void>((r) { questionsResp = r; }).catchError((_) {}),
     api.get(ApiConstants.gpaCgpa)
-        .then((r) => gpaResp = r).catchError((_) {}),
+        .then<void>((r) { gpaResp = r; }).catchError((_) {}),
   ]);
 
   final courses   = coursesResp   != null ? ((coursesResp!.data['data']   as List?) ?? []) : [];

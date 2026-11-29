@@ -319,7 +319,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                           // Academic Level
                           DropdownButtonFormField<String>(
-                            value: _selectedLevel,
+                            initialValue: _selectedLevel,
                             decoration: const InputDecoration(
                               labelText: 'Academic Level',
                               prefixIcon: Icon(Icons.school_outlined),

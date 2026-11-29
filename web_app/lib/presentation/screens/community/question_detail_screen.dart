@@ -7,6 +7,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/storage/activity_storage.dart';
 import '../../../core/utils/responsive.dart';
+import 'community_screen.dart' show questionsProvider;
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 
@@ -119,7 +120,20 @@ class _QuestionDetailScreenState
     try {
       final api = ref.read(apiClientProvider);
       await api.delete('/community/questions/${widget.questionId}');
-      if (mounted) context.go('/community');
+      // Invalidate the community list so it refreshes when we navigate back.
+      ref.invalidate(questionsProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Question deleted.',
+              style: TextStyle(fontFamily: 'Nunito'),
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        context.go('/community');
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _deleting = false);
@@ -441,7 +455,7 @@ class _QuestionDetailBody extends StatelessWidget {
                               : () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
-                                    builder: (_) => AlertDialog(
+                                    builder: (ctx) => AlertDialog(
                                       title: const Text('Delete Question'),
                                       content: const Text(
                                         'Are you sure you want to delete this question? This cannot be undone.',
@@ -451,7 +465,7 @@ class _QuestionDetailBody extends StatelessWidget {
                                       actions: [
                                         TextButton(
                                           onPressed: () =>
-                                              Navigator.pop(context, false),
+                                              Navigator.pop(ctx, false),
                                           child: const Text('Cancel'),
                                         ),
                                         ElevatedButton(
@@ -460,7 +474,7 @@ class _QuestionDetailBody extends StatelessWidget {
                                             foregroundColor: Colors.white,
                                           ),
                                           onPressed: () =>
-                                              Navigator.pop(context, true),
+                                              Navigator.pop(ctx, true),
                                           child: const Text('Delete'),
                                         ),
                                       ],
@@ -736,7 +750,7 @@ class _AnswerCardState extends ConsumerState<_AnswerCard> {
     final answerId = widget.answer['id']?.toString() ?? '';
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Delete Answer'),
         content: const Text(
           'Are you sure you want to delete this answer? This cannot be undone.',
@@ -744,7 +758,7 @@ class _AnswerCardState extends ConsumerState<_AnswerCard> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -752,7 +766,7 @@ class _AnswerCardState extends ConsumerState<_AnswerCard> {
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
         ],

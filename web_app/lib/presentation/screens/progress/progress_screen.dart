@@ -229,6 +229,17 @@ class _CgpaOverviewTab extends ConsumerWidget {
                                       ApiConstants.deleteSemester(id));
                                   ref.invalidate(semestersProvider);
                                   ref.invalidate(cgpaProvider);
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Semester deleted.',
+                                          style: TextStyle(fontFamily: 'Nunito'),
+                                        ),
+                                        backgroundColor: AppColors.success,
+                                      ),
+                                    );
+                                  }
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -460,7 +471,33 @@ class _SemesterCard extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.delete_outline,
                   color: AppColors.error, size: 20),
-              onPressed: onDelete,
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Delete Semester'),
+                    content: const Text(
+                      'Are you sure you want to delete this semester? This cannot be undone.',
+                      style: TextStyle(fontFamily: 'Nunito'),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('Cancel'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('Delete'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) onDelete();
+              },
               tooltip: 'Delete semester',
             ),
             const Icon(Icons.expand_more, color: AppColors.textHint),

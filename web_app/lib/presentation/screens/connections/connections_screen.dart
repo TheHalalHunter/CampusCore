@@ -256,6 +256,32 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen>
 
   Future<void> _removeConnection(String connectionId) async {
     if (_actionLoading[connectionId] == true) return;
+    // Confirm before removing
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove'),
+        content: const Text(
+          'Are you sure you want to remove this? This cannot be undone.',
+          style: TextStyle(fontFamily: 'Nunito'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     setState(() => _actionLoading[connectionId] = true);
     try {
       final api = ref.read(apiClientProvider);
@@ -279,6 +305,32 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen>
 
   Future<void> _cancelRequest(String connectionId) async {
     if (_actionLoading[connectionId] == true) return;
+    // Confirm before cancelling
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cancel Request'),
+        content: const Text(
+          'Are you sure you want to cancel this request?',
+          style: TextStyle(fontFamily: 'Nunito'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Yes, Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     setState(() => _actionLoading[connectionId] = true);
     try {
       final api = ref.read(apiClientProvider);

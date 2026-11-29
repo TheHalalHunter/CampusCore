@@ -220,16 +220,16 @@ class _ExamLockScreenState extends ConsumerState<ExamLockScreen> {
   Future<void> _delete(String id) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Delete Exam Lock'),
         content: const Text(
             'This will remove the lock. Active restrictions will lift immediately.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Delete',
                   style: TextStyle(color: AdminColors.error))),
         ],
@@ -239,6 +239,11 @@ class _ExamLockScreenState extends ConsumerState<ExamLockScreen> {
     try {
       await adminApi.delete('/exam-lock/$id');
       ref.invalidate(examLocksProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Exam lock deleted.'),
+            backgroundColor: AdminColors.success));
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

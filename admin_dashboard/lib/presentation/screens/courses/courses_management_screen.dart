@@ -412,8 +412,8 @@ class _CoursesManagementScreenState
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('Could not delete the course. Please try again.'),
+                    const SnackBar(
+                      content: Text('Could not delete the course. Please try again.'),
                       backgroundColor: AdminColors.error,
                     ),
                   );
@@ -574,8 +574,8 @@ class _CourseFormDialogState extends State<_CourseFormDialog> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: const Text('Could not save the course. Please try again.'), backgroundColor: AdminColors.error));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Could not save the course. Please try again.'), backgroundColor: AdminColors.error));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);

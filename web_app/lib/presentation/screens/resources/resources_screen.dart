@@ -715,9 +715,9 @@ class _ResourceRow extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text('Could not save to library. Please try again.',
-                style: const TextStyle(fontFamily: 'Nunito')),
+                style: TextStyle(fontFamily: 'Nunito')),
             backgroundColor: AppColors.error,
           ),
         );
