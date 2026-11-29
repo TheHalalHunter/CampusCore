@@ -20,5 +20,5 @@ class DefaultFirebaseOptions {
   // Obtain from: Firebase Console → Project campuscore-5658f →
   //   Project Settings → Cloud Messaging → Web Push certificates → Key pair.
   // Replace the placeholder below with the real key before deploying.
-  static const String vapidKey = 'REPLACE_WITH_VAPID_KEY';
+  static const String vapidKey = 'BOO4C-Ss3rYLrW8u7Xc6MJoaSqGbuWkil-exe9nhN4BTXeifWv_suo-GYseFGg5oqnzh_Den-k_Vc0fs6GktCTM';
 }
