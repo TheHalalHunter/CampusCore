@@ -410,6 +410,37 @@ class _GroupCardState extends State<_GroupCard> {
   bool _loading = false;
 
   Future<void> _handleAction() async {
+    if (widget.isMember) {
+      // Confirm before leaving
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text(
+            'Leave Group',
+            style: TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w700),
+          ),
+          content: const Text(
+            'Are you sure you want to leave this study group?',
+            style: TextStyle(fontFamily: 'Nunito'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Leave'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
     setState(() => _loading = true);
     try {
       if (widget.isMember) {

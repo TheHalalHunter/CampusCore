@@ -429,7 +429,7 @@ class _QuestionTileState extends ConsumerState<_QuestionTile> {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Delete Question'),
         content: const Text(
           'Are you sure you want to delete this question and all its answers? This cannot be undone.',
@@ -437,7 +437,7 @@ class _QuestionTileState extends ConsumerState<_QuestionTile> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -445,7 +445,7 @@ class _QuestionTileState extends ConsumerState<_QuestionTile> {
               backgroundColor: AdminColors.error,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
         ],
@@ -538,7 +538,7 @@ class _AnswerModerationCardState extends ConsumerState<_AnswerModerationCard> {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Delete Answer'),
         content: const Text(
           'Are you sure you want to delete this answer? This cannot be undone.',
@@ -546,7 +546,7 @@ class _AnswerModerationCardState extends ConsumerState<_AnswerModerationCard> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -554,7 +554,7 @@ class _AnswerModerationCardState extends ConsumerState<_AnswerModerationCard> {
               backgroundColor: AdminColors.error,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
         ],
