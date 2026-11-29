@@ -133,6 +133,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       // Refresh user data from API in background
       _refreshUser();
+      // Initialize FCM for returning users whose session was restored
+      FcmService.initialize(_ref).ignore();
       return;
     }
 

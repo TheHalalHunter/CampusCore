@@ -1,0 +1,20 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B1",
+      "file": "web_app/lib/core/providers/auth_provider.dart (lines 126-152) and mobile_app/lib/presentation/providers/auth_provider.dart (top-level auth flow) and mobile_app/lib/main.dart",
+      "summary": "FcmService is never initialized for returning users on session restore; task explicitly requires FcmService.initialize() at startup in both apps",
+      "consequence": "Every existing-session user (the entire returning user base) never uploads their FCM token and never sets up foreground/tap/token-refresh handlers. The backend finds fcmToken null or stale, so sendToUser delivers no pushes — the feature is silently dead for all returning sessions.",
+      "correction": "Call FcmService.initialize(_ref).ignore() (web) in _doInit() after the authenticated state is set, and call FcmService.init(ref) unawaited (mobile) on the first authenticated emission of authStateProvider or in an equivalent startup hook, so both apps fulfill the stated startup-initialization requirement."
+    },
+    {
+      "id": "B2",
+      "file": "mobile_app/lib/core/services/fcm_service.dart (init(), no outer try/catch) and mobile_app/lib/presentation/providers/auth_provider.dart (lines 155, 179 — awaited before state is set)",
+      "summary": "Mobile FcmService.init() lacks a top-level try/catch and is awaited synchronously in the login flow, so a push-setup failure can surface as a login error",
+      "consequence": "On devices where requestPermission() or getToken() throws (e.g. missing Play Services), the exception escapes init(), is caught by the sign-in catch block, and the user sees a login failure even though authentication and token storage succeeded.",
+      "correction": "Wrap the body of mobile FcmService.init() in try/catch (mirroring the web implementation), or invoke it fire-and-forget (FcmService.init(ref).ignore()) so a push-setup failure can never fail an already-successful login."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\USER\\Documents\\CampusCoreNew\\.agents\\tasks\\fcm-push-notifications\\review.md"
+}

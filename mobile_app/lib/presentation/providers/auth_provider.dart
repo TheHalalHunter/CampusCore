@@ -5,7 +5,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/constants/api_constants.dart';
-import '../../core/services/fcm_service.dart';
 import '../providers/user_provider.dart';
 
 // Expose the current Firebase user state
@@ -152,7 +151,7 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
       final tokenStorage = ref.read(tokenStorageProvider);
       await tokenStorage.saveAccessToken(response.data['data']['accessToken']);
       await tokenStorage.saveRefreshToken(response.data['data']['refreshToken']);
-      await FcmService.init(ref);
+      // FCM is initialized by the authStateProvider listener in app.dart
       // Refresh user profile so router guard picks it up
       ref.invalidate(currentUserProvider);
       state = AsyncValue.data(firebaseUser);
@@ -175,8 +174,7 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
       final tokenStorage = ref.read(tokenStorageProvider);
       await tokenStorage.saveAccessToken(response.data['data']['accessToken']);
       await tokenStorage.saveRefreshToken(response.data['data']['refreshToken']);
-      // Register FCM token after successful login
-      await FcmService.init(ref);
+      // FCM is initialized by the authStateProvider listener in app.dart
       // Refresh user profile so router guard picks it up
       ref.invalidate(currentUserProvider);
     } catch (e) {
