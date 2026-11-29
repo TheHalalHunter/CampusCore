@@ -38,7 +38,7 @@ class FcmService {
   static Future<void> _uploadToken(Ref ref, String token) async {
     try {
       final api = ref.read(apiClientProvider);
-      await api.patch(ApiConstants.updateFcmToken, data: {'fcmToken': token});
+      await api.post(ApiConstants.updateFcmToken, data: {'token': token});
     } catch (_) {}
   }
 

@@ -68,6 +68,10 @@ export class UsersService {
     return { accepted: true };
   }
 
+  async updateFcmToken(id: string, token: string): Promise<void> {
+    await this.usersRepository.update(id, { fcmToken: token });
+  }
+
   async getPublicProfile(id: string) {
     const user = await this.findById(id);
     return {

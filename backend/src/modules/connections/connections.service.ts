@@ -8,13 +8,17 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Connection, ConnectionStatus } from './entities/connection.entity';
-import { User } from '../users/entities/user.entity';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/entities/notification.entity';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class ConnectionsService {
   constructor(
     @InjectRepository(Connection)
     private readonly repo: Repository<Connection>,
+    private readonly notifications: NotificationsService,
+    private readonly usersService: UsersService,
   ) {}
 
   /** Send a connection request */
@@ -56,7 +60,23 @@ export class ConnectionsService {
     }
 
     connection.status = ConnectionStatus.ACCEPTED;
-    return this.repo.save(connection);
+    const saved = await this.repo.save(connection);
+
+    // Notify the requester that their connection was accepted
+    try {
+      const accepter = await this.usersService.findById(userId);
+      await this.notifications.create({
+        userId: connection.requesterId,
+        title: 'Connection Accepted',
+        body: `${accepter.fullName} accepted your connection request`,
+        type: NotificationType.CONNECTION_ACCEPTED,
+        relatedId: userId,
+      });
+    } catch {
+      // fail silently — notification must never block the response
+    }
+
+    return saved;
   }
 
   /** Reject or cancel / remove a connection */

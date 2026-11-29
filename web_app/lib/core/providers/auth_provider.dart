@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../network/api_client.dart';
 import '../storage/token_storage.dart';
 import '../constants/api_constants.dart';
+import '../services/fcm_service.dart';
 
 // ── User model ────────────────────────────────────────────────────────────────
 class AppUser {
@@ -104,8 +105,9 @@ class AuthState {
 // ── Auth notifier ─────────────────────────────────────────────────────────────
 class AuthNotifier extends StateNotifier<AuthState> {
   final ApiClient _api;
+  final Ref _ref;
 
-  AuthNotifier(this._api) : super(const AuthState()) {
+  AuthNotifier(this._api, this._ref) : super(const AuthState()) {
     _init();
   }
 
@@ -188,6 +190,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await TokenStorage.saveUser(jsonEncode(user.toJson()));
 
       state = AuthState(user: user, initialized: true);
+
+      // Register FCM token with backend (fire-and-forget)
+      FcmService.initialize(_ref).ignore();
+
       return null; // success
     } on FirebaseAuthException catch (e) {
       // Report to backend for brute-force tracking — fail silently
@@ -251,6 +257,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await TokenStorage.saveUser(jsonEncode(user.toJson()));
 
       state = AuthState(user: user, initialized: true);
+
+      // Register FCM token with backend (fire-and-forget)
+      FcmService.initialize(_ref).ignore();
+
       return null;
     } on FirebaseAuthException catch (e) {
       final msg = e.code == 'popup-closed-by-user'
@@ -350,7 +360,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 // ── Providers ─────────────────────────────────────────────────────────────────
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final api = ref.watch(apiClientProvider);
-  return AuthNotifier(api);
+  return AuthNotifier(api, ref);
 });
 
 final currentUserProvider = Provider<AppUser?>((ref) {

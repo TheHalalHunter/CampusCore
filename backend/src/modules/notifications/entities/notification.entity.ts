@@ -10,6 +10,8 @@ export enum NotificationType {
   ANNOUNCEMENT = 'announcement',
   STUDY_REMINDER = 'study_reminder',
   BADGE_EARNED = 'badge_earned',
+  CONNECTION_ACCEPTED = 'connection_accepted',
+  EXAM_LOCK = 'exam_lock',
 }
 
 @Entity('notifications')

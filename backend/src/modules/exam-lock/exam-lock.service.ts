@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ExamLock } from './exam-lock.entity';
 import { CreateExamLockDto } from './dto/create-exam-lock.dto';
+import { FcmService } from '../notifications/fcm.service';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class ExamLockService {
@@ -11,6 +13,7 @@ export class ExamLockService {
   constructor(
     @InjectRepository(ExamLock)
     private readonly examLockRepo: Repository<ExamLock>,
+    private readonly fcmService: FcmService,
   ) {}
   /**
    * Create a new exam lock period
@@ -26,7 +29,43 @@ export class ExamLockService {
       createdBy: adminId,
       active: this.isCurrentlyActive(startsAt, endsAt),
     });
-    return this.examLockRepo.save(examLock);
+    const saved = await this.examLockRepo.save(examLock);
+
+    // Broadcast FCM push to all users with registered tokens
+    this._broadcastExamLock(saved).catch(() => {/* fail silently */});
+
+    return saved;
+  }
+
+  /** Collect all active FCM tokens and send the exam-lock broadcast */
+  private async _broadcastExamLock(lock: ExamLock): Promise<void> {
+    try {
+      const users: { fcm_token: string }[] = await this.examLockRepo.manager
+        .createQueryBuilder()
+        .select('u.fcm_token', 'fcm_token')
+        .from(User, 'u')
+        .where('u.fcm_token IS NOT NULL')
+        .andWhere("u.fcm_token != ''")
+        .andWhere('u.is_active = true')
+        .getRawMany();
+
+      const tokens = users.map((u) => u.fcm_token).filter(Boolean);
+      if (!tokens.length) return;
+
+      await this.fcmService.sendToMultiple(
+        tokens,
+        'Exam Mode Active 📚',
+        'AI assistant and discussions are temporarily disabled.',
+        {
+          type: 'exam_lock',
+          lockId: lock.id,
+          endsAt: lock.endsAt.toISOString(),
+        },
+      );
+      this.logger.log(`Exam lock broadcast sent to ${tokens.length} devices`);
+    } catch (error) {
+      this.logger.warn(`Exam lock broadcast failed: ${error?.message}`);
+    }
   }
 
   /**

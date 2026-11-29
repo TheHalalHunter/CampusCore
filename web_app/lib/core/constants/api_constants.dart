@@ -51,6 +51,7 @@ class ApiConstants {
   static const String notifications        = '/notifications';
   static const String notificationsReadAll = '/notifications/read-all';
   static const String unreadCount          = '/notifications/unread-count';
+  static const String registerFcmToken     = '/notifications/fcm-token';
   static String markNotificationRead(String id) => '/notifications/$id/read';
 
   // Connections
