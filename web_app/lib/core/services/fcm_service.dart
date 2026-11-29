@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../network/api_client.dart';
 import '../constants/api_constants.dart';
+import '../../firebase_options.dart';
 
 /// Handles Firebase Cloud Messaging for the web app.
 /// All methods fail silently — push errors must never crash the app.
@@ -21,10 +22,15 @@ class FcmService {
 
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-      // Get token and register with backend
-      final token = await _messaging.getToken(
-        vapidKey: null, // set your VAPID key here if using web push
-      );
+      // Get token and register with backend.
+      // vapidKey is required on web — set DefaultFirebaseOptions.vapidKey
+      // (Firebase Console → Project Settings → Cloud Messaging → Web Push certificates).
+      const vapid = DefaultFirebaseOptions.vapidKey;
+      if (vapid == 'REPLACE_WITH_VAPID_KEY') {
+        debugPrint('FCM: vapidKey not configured — skipping web token registration');
+        return;
+      }
+      final token = await _messaging.getToken(vapidKey: vapid);
       if (token != null) await _uploadToken(ref, token);
 
       // Keep token fresh

@@ -6,15 +6,14 @@ importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js
 importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
 
 // Initialize Firebase in the service worker.
-// These values must match the firebase_options.dart in this project.
-// They are safe to include here — they are API keys, not secrets.
+// These values match firebase_options.dart — safe to include (not secrets).
 firebase.initializeApp({
-  apiKey: "REPLACE_WITH_FIREBASE_API_KEY",
-  authDomain: "REPLACE_WITH_AUTH_DOMAIN",
-  projectId: "REPLACE_WITH_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_STORAGE_BUCKET",
-  messagingSenderId: "REPLACE_WITH_SENDER_ID",
-  appId: "REPLACE_WITH_APP_ID",
+  apiKey:            "AIzaSyDCse7FB79lRhQFH7EOxlaY9P3UWBN_gdo",
+  authDomain:        "campuscore-5658f.firebaseapp.com",
+  projectId:         "campuscore-5658f",
+  storageBucket:     "campuscore-5658f.firebasestorage.app",
+  messagingSenderId: "730507191669",
+  appId:             "1:730507191669:web:3c46732f3a8a7008679f3c",
 });
 
 const messaging = firebase.messaging();
