@@ -324,7 +324,7 @@ class _ChartsSection extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(child: _ResourcesBarChart(points: data.resourcesPerDay)),
             const SizedBox(width: 16),
-            Expanded(child: _UsersByLevelBarChart(levels: data.usersByLevel)),
+            Expanded(child: _UsersByLevelPieChart(levels: data.usersByLevel)),
           ],
         );
       }
@@ -334,7 +334,7 @@ class _ChartsSection extends StatelessWidget {
           const SizedBox(height: 16),
           _ResourcesBarChart(points: data.resourcesPerDay),
           const SizedBox(height: 16),
-          _UsersByLevelBarChart(levels: data.usersByLevel),
+          _UsersByLevelPieChart(levels: data.usersByLevel),
         ],
       );
     });
@@ -572,11 +572,18 @@ class _ResourcesBarChart extends StatelessWidget {
   }
 }
 
-// ─── Users by Level Bar Chart ─────────────────────────────────────────────────
+// ─── Users by Level Pie Chart ─────────────────────────────────────────────────
 
-class _UsersByLevelBarChart extends StatelessWidget {
+class _UsersByLevelPieChart extends StatefulWidget {
   final List<Map<String, dynamic>> levels;
-  const _UsersByLevelBarChart({required this.levels});
+  const _UsersByLevelPieChart({required this.levels});
+
+  @override
+  State<_UsersByLevelPieChart> createState() => _UsersByLevelPieChartState();
+}
+
+class _UsersByLevelPieChartState extends State<_UsersByLevelPieChart> {
+  int _touchedIndex = -1;
 
   static const _levelColors = [
     AdminColors.info,
@@ -588,25 +595,25 @@ class _UsersByLevelBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groups = <BarChartGroupData>[];
-    final labels = <String>[];
+    final sections = <PieChartSectionData>[];
 
-    for (int i = 0; i < levels.length; i++) {
-      final count = (levels[i]['count'] as num?)?.toDouble() ?? 0;
-      final label = levels[i]['level']?.toString() ?? '';
+    for (int i = 0; i < widget.levels.length; i++) {
+      final count = (widget.levels[i]['count'] as num?)?.toDouble() ?? 0;
+      final label = widget.levels[i]['level']?.toString() ?? '';
       final color = _levelColors[i % _levelColors.length];
-      groups.add(BarChartGroupData(
-        x: i,
-        barRods: [
-          BarChartRodData(
-            toY: count,
-            color: color,
-            width: 20,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ],
+      final isTouched = i == _touchedIndex;
+      sections.add(PieChartSectionData(
+        value: count,
+        color: color,
+        title: label,
+        radius: isTouched ? 68 : 56,
+        titleStyle: TextStyle(
+          fontSize: isTouched ? 11 : 10,
+          fontWeight: FontWeight.w700,
+          color: AdminColors.surface,
+        ),
+        titlePositionPercentageOffset: 0.6,
       ));
-      labels.add(label);
     }
 
     return Card(
@@ -630,54 +637,72 @@ class _UsersByLevelBarChart extends StatelessWidget {
             const SizedBox(height: 20),
             SizedBox(
               height: 180,
-              child: groups.isEmpty
+              child: sections.isEmpty
                   ? const Center(
                       child: Text('No data',
                           style: TextStyle(color: AdminColors.grey600)))
-                  : BarChart(
-                      BarChartData(
-                        gridData: const FlGridData(show: false),
-                        borderData: FlBorderData(show: false),
-                        titlesData: FlTitlesData(
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              getTitlesWidget: (v, _) {
-                                final idx = v.toInt();
-                                if (idx < 0 || idx >= labels.length) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    labels[idx],
-                                    style: const TextStyle(
-                                        fontSize: 9,
-                                        color: AdminColors.grey600),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              getTitlesWidget: (v, _) => Text(
-                                v.toInt().toString(),
-                                style: const TextStyle(
-                                    fontSize: 9, color: AdminColors.grey600),
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: PieChart(
+                            PieChartData(
+                              sections: sections,
+                              centerSpaceRadius: 30,
+                              sectionsSpace: 2,
+                              pieTouchData: PieTouchData(
+                                touchCallback:
+                                    (FlTouchEvent event, pieTouchResponse) {
+                                  setState(() {
+                                    if (!event.isInterestedForInteractions ||
+                                        pieTouchResponse == null ||
+                                        pieTouchResponse.touchedSection ==
+                                            null) {
+                                      _touchedIndex = -1;
+                                      return;
+                                    }
+                                    _touchedIndex = pieTouchResponse
+                                        .touchedSection!.touchedSectionIndex;
+                                  });
+                                },
                               ),
                             ),
                           ),
-                          topTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
                         ),
-                        barGroups: groups,
-                      ),
+                        const SizedBox(width: 12),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (int i = 0; i < widget.levels.length; i++)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 3),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        color: _levelColors[
+                                            i % _levelColors.length],
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      widget.levels[i]['level']?.toString() ??
+                                          '',
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AdminColors.grey600),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
             ),
           ],
