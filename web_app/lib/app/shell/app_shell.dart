@@ -101,6 +101,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             ]),
           ),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.search, color: Colors.white),
+              tooltip: 'Search',
+              onPressed: () => context.go('/search'),
+            ),
             // Notifications bell with live unread badge
             Consumer(
               builder: (context, ref, _) {
@@ -347,6 +352,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                             tooltip: 'Notifications',
                             onPressed: () => context.go('/notifications'),
                           ),
+                        ),
+                      if (_sidebarExpanded)
+                        IconButton(
+                          icon: const Icon(Icons.search, color: AppColors.textOnDarkSub, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          tooltip: 'Search',
+                          onPressed: () => context.go('/search'),
                         ),
                     ],
                   ),

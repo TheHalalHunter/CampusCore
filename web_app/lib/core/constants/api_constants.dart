@@ -76,4 +76,7 @@ class ApiConstants {
   static const String studyGroupsMy = '/study-groups/my';
   static String joinStudyGroup(String id) => '/study-groups/$id/join';
   static String leaveStudyGroup(String id) => '/study-groups/$id/leave';
+
+  // Search
+  static const String search = '/search';
 }

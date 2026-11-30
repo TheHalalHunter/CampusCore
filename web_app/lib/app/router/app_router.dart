@@ -19,6 +19,7 @@ import '../../presentation/screens/notifications/notifications_screen.dart';
 import '../../presentation/screens/leaderboard/leaderboard_screen.dart';
 import '../../presentation/screens/library/library_screen.dart';
 import '../../presentation/screens/study_groups/study_groups_screen.dart';
+import '../../presentation/screens/search/search_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _AuthChangeNotifier(ref);
@@ -99,6 +100,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'study-groups',
             builder: (_, __) => const StudyGroupsScreen(),
           ),
+          GoRoute(path: '/search', name: 'search', builder: (_, __) => const SearchScreen()),
         ],
       ),
     ],

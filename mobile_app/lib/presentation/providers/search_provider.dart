@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/course_model.dart';
 import '../../data/models/resource_model.dart';
@@ -90,17 +91,29 @@ final searchProvider =
     NotifierProvider<SearchNotifier, SearchState>(SearchNotifier.new);
 
 class SearchNotifier extends Notifier<SearchState> {
+  Timer? _debounce;
+
   @override
   SearchState build() => const SearchState();
 
   Future<void> search(String query, {String? departmentId}) async {
     final q = query.trim();
     if (q.isEmpty) {
+      _debounce?.cancel();
       state = state.copyWith(query: '', clearResults: true, clearError: true);
       return;
     }
 
-    state = state.copyWith(query: q, isLoading: true, clearError: true);
+    state = state.copyWith(query: q, clearError: true);
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _doSearch(q, departmentId: departmentId),
+    );
+  }
+
+  Future<void> _doSearch(String q, {String? departmentId}) async {
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final api = ref.read(apiClientProvider);
       final params = <String, dynamic>{'q': q, 'limit': 8};
@@ -115,5 +128,8 @@ class SearchNotifier extends Notifier<SearchState> {
     }
   }
 
-  void clear() => state = const SearchState();
+  void clear() {
+    _debounce?.cancel();
+    state = const SearchState();
+  }
 }

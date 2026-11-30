@@ -23,47 +23,58 @@ export class SearchService {
     private readonly questionsRepo: Repository<Question>,
   ) {}
 
-  async search(query: string, departmentId?: string, limit = 10): Promise<SearchResults> {
-    const q = query.trim();
+  async search(
+    query: string,
+    type: string = 'all',
+    limit: number = 5,
+    userId?: string,
+  ): Promise<SearchResults> {
+    const q = query?.trim() ?? '';
     if (!q) return { courses: [], resources: [], questions: [], total: 0 };
 
     const pattern = ILike(`%${q}%`);
+    const cap = Math.min(limit, 5);
 
-    // Courses — match title, courseCode, description
-    const courseWhere: any[] = [
-      { title: pattern, isActive: true },
-      { courseCode: pattern, isActive: true },
-    ];
-    if (departmentId) {
-      courseWhere.forEach((w) => (w.departmentId = departmentId));
+    let courses: Course[] = [];
+    let resources: Resource[] = [];
+    let questions: Question[] = [];
+
+    // Courses — match title, courseCode, description (active only)
+    if (type === 'all' || type === 'courses') {
+      courses = await this.coursesRepo.find({
+        where: [
+          { title: pattern, isActive: true },
+          { courseCode: pattern, isActive: true },
+          { description: pattern, isActive: true },
+        ],
+        take: cap,
+        order: { title: 'ASC' },
+      });
     }
-    const courses = await this.coursesRepo.find({
-      where: courseWhere,
-      take: limit,
-      order: { title: 'ASC' },
-    });
 
     // Resources — match title, description (approved only)
-    const resourceWhere: any[] = [
-      { title: pattern, status: ResourceStatus.APPROVED },
-      { description: pattern, status: ResourceStatus.APPROVED },
-    ];
-    const resources = await this.resourcesRepo.find({
-      where: resourceWhere,
-      take: limit,
-      order: { downloadCount: 'DESC' },
-    });
+    if (type === 'all' || type === 'resources') {
+      resources = await this.resourcesRepo.find({
+        where: [
+          { title: pattern, status: ResourceStatus.APPROVED },
+          { description: pattern, status: ResourceStatus.APPROVED },
+        ],
+        take: cap,
+        order: { downloadCount: 'DESC' },
+      });
+    }
 
     // Questions — match title, body (not flagged)
-    const questionWhere: any[] = [
-      { title: pattern, isFlagged: false },
-      { body: pattern, isFlagged: false },
-    ];
-    const questions = await this.questionsRepo.find({
-      where: questionWhere,
-      take: limit,
-      order: { createdAt: 'DESC' },
-    });
+    if (type === 'all' || type === 'questions') {
+      questions = await this.questionsRepo.find({
+        where: [
+          { title: pattern, isFlagged: false },
+          { body: pattern, isFlagged: false },
+        ],
+        take: cap,
+        order: { createdAt: 'DESC' },
+      });
+    }
 
     return {
       courses,

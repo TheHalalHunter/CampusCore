@@ -1,24 +1,29 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { SearchService } from './search.service';
-import { Public } from '../../common/decorators/public.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @ApiTags('Search')
 @Controller('search')
 export class SearchController {
   constructor(private readonly service: SearchService) {}
 
-  @Public()
   @Get()
   @ApiOperation({ summary: 'Global search across courses, resources and Q&A' })
   @ApiQuery({ name: 'q', required: true, description: 'Search query' })
-  @ApiQuery({ name: 'departmentId', required: false })
-  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    enum: ['all', 'courses', 'resources', 'questions'],
+    description: 'Result type filter',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Max results per group (default 5)' })
   search(
     @Query('q') q: string,
-    @Query('departmentId') departmentId?: string,
-    @Query('limit') limit = 10,
+    @Query('type') type: string = 'all',
+    @Query('limit') limit = 5,
+    @CurrentUser() user: any,
   ) {
-    return this.service.search(q, departmentId, +limit);
+    return this.service.search(q, type, +limit, user?.id);
   }
 }
