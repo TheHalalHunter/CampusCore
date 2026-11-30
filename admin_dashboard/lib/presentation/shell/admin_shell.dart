@@ -94,6 +94,10 @@ class _AdminSidebar extends StatelessWidget {
         label: 'Reports',
         route: AdminRoutes.reports),
     _NavItem(
+        icon: Icons.bar_chart_outlined,
+        label: 'Analytics',
+        route: AdminRoutes.analytics),
+    _NavItem(
         icon: Icons.settings_outlined,
         label: 'Settings',
         route: AdminRoutes.settings),

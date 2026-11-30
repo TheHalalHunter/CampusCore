@@ -14,6 +14,7 @@ import '../../presentation/screens/courses/courses_management_screen.dart';
 import '../../presentation/screens/gamification/gamification_screen.dart';
 import '../../presentation/screens/community/community_moderation_screen.dart';
 import '../../presentation/screens/universities/universities_screen.dart';
+import '../../presentation/screens/analytics/analytics_screen.dart';
 import '../../presentation/shell/admin_shell.dart';
 
 final adminRouterProvider = Provider<GoRouter>((ref) {
@@ -71,6 +72,9 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
               path: AdminRoutes.universities,
               builder: (_, __) => const UniversitiesScreen()),
+          GoRoute(
+              path: AdminRoutes.analytics,
+              builder: (_, __) => const AnalyticsScreen()),
         ],
       ),
     ],
@@ -90,4 +94,5 @@ class AdminRoutes {
   static const String gamification = '/gamification';
   static const String community = '/community';
   static const String universities = '/universities';
+  static const String analytics = '/analytics';
 }

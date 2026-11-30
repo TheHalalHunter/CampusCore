@@ -26,6 +26,12 @@ export class AdminController {
     return this.service.getPlatformStats();
   }
 
+  @Get('analytics')
+  @ApiOperation({ summary: 'Get analytics data for the admin dashboard' })
+  getAnalytics() {
+    return this.service.getAnalytics();
+  }
+
   @Get('users')
   @ApiOperation({ summary: 'List all users (paginated)' })
   getUsers(@Query('page') page = 1, @Query('limit') limit = 20) {
