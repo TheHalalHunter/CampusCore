@@ -20,6 +20,8 @@ import '../../presentation/screens/leaderboard/leaderboard_screen.dart';
 import '../../presentation/screens/library/library_screen.dart';
 import '../../presentation/screens/study_groups/study_groups_screen.dart';
 import '../../presentation/screens/search/search_screen.dart';
+import '../../presentation/screens/legal/privacy_policy_screen.dart';
+import '../../presentation/screens/legal/terms_of_service_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _AuthChangeNotifier(ref);
@@ -30,7 +32,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth    = ref.read(authProvider);
       final isLogin = state.matchedLocation == '/login';
-      final isPublic = isLogin || state.matchedLocation == '/verify-email';
+      final isPublic = isLogin ||
+          state.matchedLocation == '/verify-email' ||
+          state.matchedLocation == '/privacy-policy' ||
+          state.matchedLocation == '/terms-of-service';
 
       if (!auth.initialized) return null;
       if (!auth.isAuthenticated && !isPublic) return '/login';
@@ -50,6 +55,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final token = state.uri.queryParameters['token'] ?? '';
           return VerifyEmailScreen(token: token);
         },
+      ),
+      GoRoute(
+        path: '/privacy-policy',
+        name: 'privacy-policy',
+        builder: (_, __) => const PrivacyPolicyScreen(),
+      ),
+      GoRoute(
+        path: '/terms-of-service',
+        name: 'terms-of-service',
+        builder: (_, __) => const TermsOfServiceScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),

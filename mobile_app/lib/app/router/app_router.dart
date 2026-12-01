@@ -30,6 +30,8 @@ import '../../presentation/screens/notifications/notifications_screen.dart';
 import '../../presentation/screens/search/search_screen.dart';
 import '../../presentation/screens/leaderboard/leaderboard_screen.dart';
 import '../../presentation/screens/study_groups/study_groups_screen.dart';
+import '../../presentation/screens/legal/privacy_policy_screen.dart';
+import '../../presentation/screens/legal/terms_of_service_screen.dart';
 import '../../presentation/providers/user_provider.dart';
 import '../../presentation/providers/notifications_provider.dart';
 import '../../app/theme/app_theme.dart';
@@ -53,6 +55,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         AppRoutes.register,
         AppRoutes.forgotPassword,
         AppRoutes.verifyEmail,
+        AppRoutes.privacyPolicy,
+        AppRoutes.termsOfService,
       ].contains(location);
 
       // Not logged in — send to onboarding
@@ -128,6 +132,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.connections,     builder: (_, __) => const ConnectionsScreen()),
       GoRoute(path: AppRoutes.leaderboard,     builder: (_, __) => const LeaderboardScreen()),
       GoRoute(path: AppRoutes.studyGroups,     builder: (_, __) => const StudyGroupsScreen()),
+      GoRoute(path: AppRoutes.privacyPolicy,   builder: (_, __) => const PrivacyPolicyScreen()),
+      GoRoute(path: AppRoutes.termsOfService,  builder: (_, __) => const TermsOfServiceScreen()),
       GoRoute(
         path: '${AppRoutes.discussions}/:threadId',
         builder: (_, state) => ThreadDetailScreen(threadId: state.pathParameters['threadId']!),
@@ -165,6 +171,8 @@ class AppRoutes {
   static const String publicProfile  = '/profile/:userId';
   static const String leaderboard    = '/leaderboard';
   static const String studyGroups    = '/study-groups';
+  static const String privacyPolicy  = '/privacy-policy';
+  static const String termsOfService = '/terms-of-service';
 }
 
 /// Bottom navigation shell with AppBar and Drawer

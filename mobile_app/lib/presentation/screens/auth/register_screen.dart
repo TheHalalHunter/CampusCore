@@ -297,6 +297,39 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ],
               ),
+
+              // ── Legal footer ─────────────────────────────────────────
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.privacyPolicy),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textHint,
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'Nunito',
+                      ),
+                    ),
+                    child: const Text('Privacy Policy'),
+                  ),
+                  const Text('·',
+                      style: TextStyle(
+                          color: AppColors.textHint, fontSize: 12)),
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.termsOfService),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textHint,
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'Nunito',
+                      ),
+                    ),
+                    child: const Text('Terms of Service'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

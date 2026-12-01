@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/storage/supabase_storage.dart';
@@ -416,6 +417,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ],
                         ],
                       ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // ── Legal ─────────────────────────────────────────────────
+                Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(isMobile ? 16 : 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Legal',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.primary),
+                          title: const Text('Privacy Policy',
+                              style: TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w600)),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+                          onTap: () => context.push('/privacy-policy'),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.gavel_outlined, color: AppColors.primary),
+                          title: const Text('Terms of Service',
+                              style: TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w600)),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+                          onTap: () => context.push('/terms-of-service'),
+                        ),
+                      ],
                     ),
                   ),
                 ),

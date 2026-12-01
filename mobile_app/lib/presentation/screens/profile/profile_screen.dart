@@ -183,6 +183,19 @@ class ProfileScreen extends ConsumerWidget {
 
             const SizedBox(height: 20),
 
+            // ── Legal card ───────────────────────────────────────────────
+            Card(
+              child: Column(children: [
+                _ProfileTile(Icons.privacy_tip_outlined, 'Privacy Policy',
+                    () => context.push(AppRoutes.privacyPolicy)),
+                const Divider(height: 1, indent: 56),
+                _ProfileTile(Icons.gavel_outlined, 'Terms of Service',
+                    () => context.push(AppRoutes.termsOfService)),
+              ]),
+            ),
+
+            const SizedBox(height: 20),
+
             OutlinedButton.icon(
               onPressed: () async {
                 await ref.read(authProvider.notifier).signOut();

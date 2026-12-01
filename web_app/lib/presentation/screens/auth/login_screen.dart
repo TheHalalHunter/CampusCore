@@ -191,6 +191,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                   ),
                 ),
+
+                // ── Legal footer ──────────────────────────────────────────
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => context.push('/privacy-policy'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textOnDarkSub,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      child: const Text('Privacy Policy'),
+                    ),
+                    const Text('·',
+                        style: TextStyle(
+                            color: AppColors.textOnDarkSub, fontSize: 12)),
+                    TextButton(
+                      onPressed: () => context.push('/terms-of-service'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textOnDarkSub,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      child: const Text('Terms of Service'),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
