@@ -33,6 +33,7 @@ import '../../presentation/screens/study_groups/study_groups_screen.dart';
 import '../../presentation/providers/user_provider.dart';
 import '../../presentation/providers/notifications_provider.dart';
 import '../../app/theme/app_theme.dart';
+import '../../core/services/connectivity_service.dart';
 
 export 'app_router.dart';
 
@@ -183,6 +184,7 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedIndex = _selectedIndex(context);
+    final isOnline = ref.watch(isOnlineProvider);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.navyDark,
@@ -249,7 +251,32 @@ class MainShell extends ConsumerWidget {
         ],
       ),
       drawer: const _AppDrawer(),
-      body: child,
+      body: Column(
+        children: [
+          if (!isOnline)
+            Container(
+              width: double.infinity,
+              color: AppColors.warning,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: const Row(
+                children: [
+                  Icon(Icons.wifi_off, color: Colors.white, size: 16),
+                  SizedBox(width: 8),
+                  Text(
+                    "You're offline. Showing cached data.",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Nunito',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(child: child),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) {

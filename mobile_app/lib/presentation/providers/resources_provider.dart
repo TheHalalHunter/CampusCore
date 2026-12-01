@@ -2,10 +2,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/resource_model.dart';
 import '../../core/network/api_client.dart';
 import '../../core/constants/api_constants.dart';
+import '../../core/storage/offline_cache.dart';
 
 /// Resources for a specific course (paginated, first page).
 final resourcesByCourseProvider =
     FutureProvider.family<List<ResourceModel>, String>((ref, courseId) async {
+  final cacheKey = 'resources_$courseId';
+
+  // Return fresh cache immediately without hitting the network.
+  if (OfflineCache.isFresh(cacheKey, maxAge: const Duration(minutes: 30))) {
+    final cached = OfflineCache.get<List>(cacheKey);
+    if (cached != null) {
+      return cached
+          .map((r) => ResourceModel.fromJson(r as Map<String, dynamic>))
+          .toList();
+    }
+  }
+
   try {
     final api = ref.read(apiClientProvider);
     final response = await api.get(
@@ -17,9 +30,20 @@ final resourcesByCourseProvider =
     final List items = raw is List
         ? (raw.length == 2 && raw[1] is int ? raw[0] as List : raw)
         : [];
-    return items.map((r) => ResourceModel.fromJson(r as Map<String, dynamic>)).toList();
+    final models =
+        items.map((r) => ResourceModel.fromJson(r as Map<String, dynamic>)).toList();
+
+    await OfflineCache.put(cacheKey, items);
+    return models;
   } catch (_) {
-    return [];
+    // Fall back to stale cache if available.
+    final cached = OfflineCache.get<List>(cacheKey);
+    if (cached != null) {
+      return cached
+          .map((r) => ResourceModel.fromJson(r as Map<String, dynamic>))
+          .toList();
+    }
+    rethrow;
   }
 });
 

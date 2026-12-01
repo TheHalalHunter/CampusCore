@@ -1,20 +1,18 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Returns true if the device has an active internet connection.
-Future<bool> hasInternet() async {
-  final results = await Connectivity().checkConnectivity();
-  return results.any((r) =>
-      r == ConnectivityResult.mobile ||
-      r == ConnectivityResult.wifi ||
-      r == ConnectivityResult.ethernet);
-}
-
-/// Stream-based connectivity provider for reactive offline detection.
+/// Emits `true` when any network interface is available, `false` otherwise.
 final connectivityProvider = StreamProvider<bool>((ref) {
-  return Connectivity().onConnectivityChanged.map((results) =>
-      results.any((r) =>
-          r == ConnectivityResult.mobile ||
-          r == ConnectivityResult.wifi ||
-          r == ConnectivityResult.ethernet));
+  return Connectivity().onConnectivityChanged.map(
+    (results) => results.any((r) => r != ConnectivityResult.none),
+  );
+});
+
+/// Synchronous online flag.  Defaults to `true` while the stream loads so
+/// the offline banner does not flash on startup.
+final isOnlineProvider = Provider<bool>((ref) {
+  return ref.watch(connectivityProvider).maybeWhen(
+    data: (online) => online,
+    orElse: () => true,
+  );
 });
