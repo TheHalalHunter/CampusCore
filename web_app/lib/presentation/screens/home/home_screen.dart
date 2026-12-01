@@ -37,11 +37,23 @@ final homeDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   List questions = [];
   if (questionsResp != null) {
     final qData = questionsResp!.data['data'];
+    List rawList = [];
     if (qData is Map && qData['questions'] is List) {
-      questions = (qData['questions'] as List).take(3).toList();
+      rawList = qData['questions'] as List;
+    } else if (qData is List && qData.isNotEmpty && qData[0] is List) {
+      // Tuple fallback: [[...questions], count]
+      rawList = qData[0] as List;
     } else if (qData is List) {
-      questions = qData.take(3).toList();
+      rawList = qData;
     }
+    // Deduplicate by id to guard against backend returning duplicate rows,
+    // then take the first 3.
+    final seen = <dynamic>{};
+    questions = rawList.where((q) {
+      final id = q is Map ? q['id'] : null;
+      if (id == null) return true;
+      return seen.add(id);
+    }).take(3).toList();
   }
 
   dynamic cgpaData;

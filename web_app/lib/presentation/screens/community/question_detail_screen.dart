@@ -8,6 +8,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/storage/activity_storage.dart';
 import '../../../core/utils/responsive.dart';
 import 'community_screen.dart' show questionsProvider;
+import '../home/home_screen.dart' show homeDashboardProvider;
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 
@@ -120,8 +121,9 @@ class _QuestionDetailScreenState
     try {
       final api = ref.read(apiClientProvider);
       await api.delete('/community/questions/${widget.questionId}');
-      // Invalidate the community list so it refreshes when we navigate back.
+      // Invalidate the community list and home dashboard so both refresh.
       ref.invalidate(questionsProvider);
+      ref.invalidate(homeDashboardProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
