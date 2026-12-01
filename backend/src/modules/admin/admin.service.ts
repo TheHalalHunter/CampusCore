@@ -85,6 +85,7 @@ export class AdminService {
       usersByLevelRaw,
       resourcesPerDayRaw,
       signupsPerDayRaw,
+      usersByRoleRaw,
     ] = await Promise.all([
       this.usersRepo.count(),
 
@@ -153,6 +154,13 @@ export class AdminService {
         .groupBy("DATE(u.created_at)")
         .orderBy("DATE(u.created_at)", 'ASC')
         .getRawMany(),
+
+      this.usersRepo
+        .createQueryBuilder('u')
+        .select('u.role', 'role')
+        .addSelect('COUNT(*)', 'count')
+        .groupBy('u.role')
+        .getRawMany(),
     ]);
 
     const topDepartments = topDepartmentsRaw.map((r) => ({
@@ -175,6 +183,11 @@ export class AdminService {
       count: parseInt(r.count as string, 10),
     }));
 
+    const usersByRole = usersByRoleRaw.map((r) => ({
+      role: r.role as string,
+      count: parseInt(r.count as string, 10),
+    }));
+
     return {
       totalUsers,
       newUsersToday,
@@ -190,6 +203,7 @@ export class AdminService {
       usersByLevel,
       resourcesPerDay,
       signupsPerDay,
+      usersByRole,
     };
   }
 }

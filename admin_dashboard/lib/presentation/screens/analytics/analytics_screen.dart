@@ -23,6 +23,7 @@ class AnalyticsData {
   final List<Map<String, dynamic>> usersByLevel;
   final List<Map<String, dynamic>> resourcesPerDay;
   final List<Map<String, dynamic>> signupsPerDay;
+  final List<Map<String, dynamic>> usersByRole;
 
   const AnalyticsData({
     required this.totalUsers,
@@ -39,6 +40,7 @@ class AnalyticsData {
     required this.usersByLevel,
     required this.resourcesPerDay,
     required this.signupsPerDay,
+    required this.usersByRole,
   });
 
   factory AnalyticsData.fromJson(Map<String, dynamic> json) {
@@ -62,6 +64,7 @@ class AnalyticsData {
       usersByLevel: parseList(json['usersByLevel']),
       resourcesPerDay: parseList(json['resourcesPerDay']),
       signupsPerDay: parseList(json['signupsPerDay']),
+      usersByRole: parseList(json['usersByRole']),
     );
   }
 }
@@ -317,14 +320,35 @@ class _ChartsSection extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth > 900;
       if (wide) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return Column(
           children: [
-            Expanded(child: _SignupsLineChart(points: data.signupsPerDay)),
-            const SizedBox(width: 16),
-            Expanded(child: _ResourcesBarChart(points: data.resourcesPerDay)),
-            const SizedBox(width: 16),
-            Expanded(child: _UsersByLevelPieChart(levels: data.usersByLevel)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _SignupsLineChart(points: data.signupsPerDay)),
+                const SizedBox(width: 16),
+                Expanded(child: _ResourcesBarChart(points: data.resourcesPerDay)),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _StudentDistributionCard(
+                    levels: data.usersByLevel,
+                    totalUsers: data.totalUsers,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _RoleDistributionCard(
+                    usersByRole: data.usersByRole,
+                    totalUsers: data.totalUsers,
+                  ),
+                ),
+              ],
+            ),
           ],
         );
       }
@@ -334,7 +358,15 @@ class _ChartsSection extends StatelessWidget {
           const SizedBox(height: 16),
           _ResourcesBarChart(points: data.resourcesPerDay),
           const SizedBox(height: 16),
-          _UsersByLevelPieChart(levels: data.usersByLevel),
+          _StudentDistributionCard(
+            levels: data.usersByLevel,
+            totalUsers: data.totalUsers,
+          ),
+          const SizedBox(height: 16),
+          _RoleDistributionCard(
+            usersByRole: data.usersByRole,
+            totalUsers: data.totalUsers,
+          ),
         ],
       );
     });
@@ -572,141 +604,397 @@ class _ResourcesBarChart extends StatelessWidget {
   }
 }
 
-// ─── Users by Level Pie Chart ─────────────────────────────────────────────────
+// ─── Student Distribution Card (Animated Progress Bars) ──────────────────────
 
-class _UsersByLevelPieChart extends StatefulWidget {
+class _StudentDistributionCard extends StatefulWidget {
   final List<Map<String, dynamic>> levels;
-  const _UsersByLevelPieChart({required this.levels});
+  final int totalUsers;
+  const _StudentDistributionCard(
+      {required this.levels, required this.totalUsers});
 
   @override
-  State<_UsersByLevelPieChart> createState() => _UsersByLevelPieChartState();
+  State<_StudentDistributionCard> createState() =>
+      _StudentDistributionCardState();
 }
 
-class _UsersByLevelPieChartState extends State<_UsersByLevelPieChart> {
-  int _touchedIndex = -1;
+class _StudentDistributionCardState extends State<_StudentDistributionCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
 
   static const _levelColors = [
-    AdminColors.info,
-    AdminColors.success,
-    AdminColors.accent,
-    AdminColors.warning,
-    AdminColors.primary,
+    Color(0xFF4F46E5), // 100L – indigo
+    Color(0xFF0EA5E9), // 200L – sky blue
+    Color(0xFF10B981), // 300L – emerald
+    Color(0xFFF59E0B), // 400L – amber
+    Color(0xFFEF4444), // 500L – red
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.levels.fold<int>(
+        0, (sum, e) => sum + ((e['count'] as num?)?.toInt() ?? 0));
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Students by Academic Level',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: AdminColors.grey900,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Total: ${widget.totalUsers} students',
+            style: const TextStyle(fontSize: 11, color: AdminColors.grey600),
+          ),
+          const SizedBox(height: 20),
+          if (widget.levels.isEmpty)
+            const Center(
+              child: Text('No data',
+                  style: TextStyle(color: AdminColors.grey600)),
+            )
+          else
+            AnimatedBuilder(
+              animation: _animation,
+              builder: (context, _) {
+                return Column(
+                  children: [
+                    for (int i = 0; i < widget.levels.length; i++) ...[
+                      _LevelBar(
+                        label:
+                            widget.levels[i]['level']?.toString() ?? '—',
+                        count:
+                            (widget.levels[i]['count'] as num?)?.toInt() ?? 0,
+                        total: total,
+                        color: _levelColors[i % _levelColors.length],
+                        animationValue: _animation.value,
+                      ),
+                      if (i < widget.levels.length - 1)
+                        const SizedBox(height: 10),
+                    ],
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LevelBar extends StatelessWidget {
+  final String label;
+  final int count;
+  final int total;
+  final Color color;
+  final double animationValue;
+
+  const _LevelBar({
+    required this.label,
+    required this.count,
+    required this.total,
+    required this.color,
+    required this.animationValue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = total > 0 ? count / total : 0.0;
+    final pctDisplay = (pct * 100).toStringAsFixed(1);
+
+    return Row(
+      children: [
+        SizedBox(
+          width: 36,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: AdminColors.grey900,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                children: [
+                  Container(
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: AdminColors.grey300.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                  Container(
+                    height: 10,
+                    width: constraints.maxWidth * animationValue * pct,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '$count students',
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 38,
+          child: Text(
+            '$pctDisplay%',
+            style: const TextStyle(fontSize: 11, color: AdminColors.grey600),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Role Distribution Card (Donut Chart) ─────────────────────────────────────
+
+class _RoleDistributionCard extends StatefulWidget {
+  final List<Map<String, dynamic>> usersByRole;
+  final int totalUsers;
+  const _RoleDistributionCard(
+      {required this.usersByRole, required this.totalUsers});
+
+  @override
+  State<_RoleDistributionCard> createState() => _RoleDistributionCardState();
+}
+
+class _RoleDistributionCardState extends State<_RoleDistributionCard> {
+  int _touchedIndex = -1;
+
+  static const _roleColors = {
+    'student': Color(0xFF4F46E5),
+    'lecturer': Color(0xFF10B981),
+    'moderator': Color(0xFF0EA5E9),
+    'admin': Color(0xFFEF4444),
+  };
+
+  static const _defaultColor = Color(0xFF94A3B8);
+
+  Color _colorForRole(String role) =>
+      _roleColors[role.toLowerCase()] ?? _defaultColor;
 
   @override
   Widget build(BuildContext context) {
     final sections = <PieChartSectionData>[];
-
-    for (int i = 0; i < widget.levels.length; i++) {
-      final count = (widget.levels[i]['count'] as num?)?.toDouble() ?? 0;
-      final label = widget.levels[i]['level']?.toString() ?? '';
-      final color = _levelColors[i % _levelColors.length];
+    for (int i = 0; i < widget.usersByRole.length; i++) {
+      final count =
+          (widget.usersByRole[i]['count'] as num?)?.toDouble() ?? 0;
+      final role = widget.usersByRole[i]['role']?.toString() ?? '';
+      final color = _colorForRole(role);
       final isTouched = i == _touchedIndex;
       sections.add(PieChartSectionData(
         value: count,
         color: color,
-        title: label,
+        title: '',
         radius: isTouched ? 68 : 56,
-        titleStyle: TextStyle(
-          fontSize: isTouched ? 11 : 10,
-          fontWeight: FontWeight.w700,
-          color: AdminColors.surface,
-        ),
-        titlePositionPercentageOffset: 0.6,
       ));
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Users by Level',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                color: AdminColors.grey900,
-              ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'User Role Distribution',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: AdminColors.grey900,
             ),
-            const Text(
-              '100L – 500L',
-              style: TextStyle(fontSize: 11, color: AdminColors.grey600),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 180,
-              child: sections.isEmpty
-                  ? const Center(
-                      child: Text('No data',
-                          style: TextStyle(color: AdminColors.grey600)))
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: PieChart(
-                            PieChartData(
-                              sections: sections,
-                              centerSpaceRadius: 30,
-                              sectionsSpace: 2,
-                              pieTouchData: PieTouchData(
-                                touchCallback:
-                                    (FlTouchEvent event, pieTouchResponse) {
-                                  setState(() {
-                                    if (!event.isInterestedForInteractions ||
-                                        pieTouchResponse == null ||
-                                        pieTouchResponse.touchedSection ==
-                                            null) {
-                                      _touchedIndex = -1;
-                                      return;
-                                    }
-                                    _touchedIndex = pieTouchResponse
-                                        .touchedSection!.touchedSectionIndex;
-                                  });
-                                },
-                              ),
-                            ),
+          ),
+          const Text(
+            'By assigned role',
+            style: TextStyle(fontSize: 11, color: AdminColors.grey600),
+          ),
+          const SizedBox(height: 20),
+          if (widget.usersByRole.isEmpty)
+            const Center(
+              child: Text('No data',
+                  style: TextStyle(color: AdminColors.grey600)),
+            )
+          else
+            Column(
+              children: [
+                SizedBox(
+                  height: 220,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      PieChart(
+                        PieChartData(
+                          sections: sections,
+                          centerSpaceRadius: 55,
+                          sectionsSpace: 2,
+                          pieTouchData: PieTouchData(
+                            touchCallback:
+                                (FlTouchEvent event, pieTouchResponse) {
+                              setState(() {
+                                if (!event.isInterestedForInteractions ||
+                                    pieTouchResponse == null ||
+                                    pieTouchResponse.touchedSection == null) {
+                                  _touchedIndex = -1;
+                                  return;
+                                }
+                                _touchedIndex = pieTouchResponse
+                                    .touchedSection!.touchedSectionIndex;
+                              });
+                            },
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (int i = 0; i < widget.levels.length; i++)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 3),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 10,
-                                      height: 10,
-                                      decoration: BoxDecoration(
-                                        color: _levelColors[
-                                            i % _levelColors.length],
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      widget.levels[i]['level']?.toString() ??
-                                          '',
-                                      style: const TextStyle(
-                                          fontSize: 11,
-                                          color: AdminColors.grey600),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${widget.totalUsers}',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AdminColors.grey900,
+                            ),
+                          ),
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                                fontSize: 11, color: AdminColors.grey600),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final entry in widget.usersByRole)
+                      _RoleLegendChip(
+                        role: entry['role']?.toString() ?? '',
+                        count: (entry['count'] as num?)?.toInt() ?? 0,
+                        color: _colorForRole(
+                            entry['role']?.toString() ?? ''),
+                      ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleLegendChip extends StatelessWidget {
+  final String role;
+  final int count;
+  final Color color;
+  const _RoleLegendChip(
+      {required this.role, required this.count, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            role,
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '($count)',
+            style: const TextStyle(fontSize: 11, color: AdminColors.grey600),
+          ),
+        ],
       ),
     );
   }
