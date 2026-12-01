@@ -60,6 +60,14 @@ class ActivityStorage {
     await _saveList(prefs, _questionsKey, list);
   }
 
+  /// Remove a question from the recent activity list by id.
+  static Future<void> removeQuestionView(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = _readList(prefs, _questionsKey);
+    list.removeWhere((item) => item['id'] == id);
+    await _saveList(prefs, _questionsKey, list);
+  }
+
   /// Merge both lists, newest first, capped at [_maxActivity] items.
   static Future<List<Map<String, dynamic>>> getRecentActivity() async {
     final prefs = await SharedPreferences.getInstance();

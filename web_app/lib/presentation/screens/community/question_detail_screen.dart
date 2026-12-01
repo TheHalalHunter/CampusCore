@@ -124,6 +124,8 @@ class _QuestionDetailScreenState
       // Invalidate the community list and home dashboard so both refresh.
       ref.invalidate(questionsProvider);
       ref.invalidate(homeDashboardProvider);
+      // Remove from local activity storage so it disappears from home screen immediately
+      await ActivityStorage.removeQuestionView(widget.questionId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
