@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "title": "InstallPromptBanner is never mounted — install prompt never fires",
+      "file": "web_app/lib/presentation/widgets/install_prompt_banner.dart",
+      "detail": "A recursive search of all .dart files under lib/ finds no import or usage of InstallPromptBanner outside the widget file itself. lib/main.dart and lib/app/app.dart — the two root entry points — do not reference it. Because the widget is never inserted into the widget tree, the window.addEventListener('beforeinstallprompt') call in _listenForInstallPrompt is never reached and the install banner is never shown. The requirement 'InstallPromptBanner widget … dismissible, session-once' is unmet at runtime.",
+      "correction": "Import install_prompt_banner.dart in lib/app/app.dart and wrap MaterialApp.router with InstallPromptBanner as its child, or mount it at the shell level, so the event listener is registered on web builds."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\USER\\Documents\\CampusCoreNew\\web_app\\.agents\\tasks\\pwa\\review.md"
+}

@@ -55,9 +55,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         AppRoutes.register,
         AppRoutes.forgotPassword,
         AppRoutes.verifyEmail,
-        AppRoutes.privacyPolicy,
-        AppRoutes.termsOfService,
       ].contains(location);
+
+      // Legal pages are always accessible — no redirect
+      if (location == AppRoutes.privacyPolicy || location == AppRoutes.termsOfService) {
+        return null;
+      }
 
       // Not logged in — send to onboarding
       if (user == null && !onAuthScreens) {

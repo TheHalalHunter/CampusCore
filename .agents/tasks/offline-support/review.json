@@ -1,0 +1,9 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Silent empty list on resource fetch failure — resourcesByCourseProvider catches all exceptions and returns [] when no stale cache exists. The resources screen shows a blank list with no error indicator, indistinguishable from a course with no uploads. Consider rethrowing or returning a typed error state when the catch path fires without stale data.",
+    "AppColors.warning contrast at 12px — The banner uses #D97706 as background with white text at 12px/600 weight. WCAG AA requires 4.5:1 for normal text at that size; #D97706 on white reaches approximately 2.9:1. Use a darker amber such as Color(0xFFB45309) or verify the rendered ratio with a contrast checker before shipping.",
+    "TTL drift on constant change — OfflineCache stores only a write timestamp, not the TTL value. Changing a CacheService TTL constant takes effect immediately on the next read without cache invalidation. Document this behaviour in CacheService so maintainers know that TTL changes are not safe to treat as migrations."
+  ],
+  "reviewDoc": "c:\\Users\\USER\\Documents\\CampusCoreNew\\.agents\\tasks\\offline-support\\review.md"
+}
