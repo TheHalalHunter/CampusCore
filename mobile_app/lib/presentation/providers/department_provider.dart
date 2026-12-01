@@ -3,13 +3,14 @@ import '../../data/models/department_model.dart';
 import '../../core/network/api_client.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/storage/offline_cache.dart';
+import '../../core/services/cache_service.dart';
 
 /// All active departments.
 final departmentsProvider = FutureProvider<List<DepartmentModel>>((ref) async {
   const cacheKey = 'departments';
 
   // Return fresh cache immediately without hitting the network.
-  if (OfflineCache.isFresh(cacheKey, maxAge: const Duration(hours: 24))) {
+  if (OfflineCache.isFresh(cacheKey, maxAge: CacheService.kDepartmentsTtl)) {
     final cached = OfflineCache.get<List>(cacheKey);
     if (cached != null) {
       return cached.map((d) => DepartmentModel.fromJson(d)).toList();

@@ -21,7 +21,8 @@ class CacheService {
   }
 
   /// Stores [value] under [key] with the current timestamp.
-  Future<void> set(String key, dynamic value, {Duration? ttl}) async {
+  /// TTL is enforced at read time via [get]'s [maxAge] parameter.
+  Future<void> set(String key, dynamic value) async {
     await OfflineCache.put(key, value);
   }
 

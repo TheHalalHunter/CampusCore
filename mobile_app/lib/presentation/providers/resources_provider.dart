@@ -3,6 +3,7 @@ import '../../data/models/resource_model.dart';
 import '../../core/network/api_client.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/storage/offline_cache.dart';
+import '../../core/services/cache_service.dart';
 
 /// Resources for a specific course (paginated, first page).
 final resourcesByCourseProvider =
@@ -10,7 +11,7 @@ final resourcesByCourseProvider =
   final cacheKey = 'resources_$courseId';
 
   // Return fresh cache immediately without hitting the network.
-  if (OfflineCache.isFresh(cacheKey, maxAge: const Duration(minutes: 30))) {
+  if (OfflineCache.isFresh(cacheKey, maxAge: CacheService.kResourcesTtl)) {
     final cached = OfflineCache.get<List>(cacheKey);
     if (cached != null) {
       return cached
@@ -36,14 +37,14 @@ final resourcesByCourseProvider =
     await OfflineCache.put(cacheKey, items);
     return models;
   } catch (_) {
-    // Fall back to stale cache if available.
+    // Fall back to stale cache if available, otherwise return empty list.
     final cached = OfflineCache.get<List>(cacheKey);
     if (cached != null) {
       return cached
           .map((r) => ResourceModel.fromJson(r as Map<String, dynamic>))
           .toList();
     }
-    rethrow;
+    return [];
   }
 });
 
