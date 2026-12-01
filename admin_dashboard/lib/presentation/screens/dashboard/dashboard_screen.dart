@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fl_chart/fl_chart.dart';
 import '../../../app/theme/admin_theme.dart';
 import '../../../core/utils/api_client.dart';
+
+// ─── Role colour constants ────────────────────────────────────────────────────
+
+const _roleColors = <String, Color>{
+  'student':   Color(0xFF4F46E5),
+  'moderator': Color(0xFFF59E0B),
+  'lecturer':  Color(0xFF10B981),
+  'admin':     Color(0xFFEF4444),
+};
 
 // ─── Providers ────────────────────────────────────────────────────────────────
 
@@ -109,13 +117,14 @@ class DashboardScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 28),
 
-          // Charts row — role breakdown from real data
+          // Users by role — animated horizontal progress bars
           statsAsync.when(
             data: (stats) {
               final byRole = stats['byRole'] as List? ?? [];
-              return _UsersByRoleBarChart(byRole: byRole);
+              return _UsersByRoleCard(byRole: byRole);
             },
-            loading: () => const SizedBox(height: 200,
+            loading: () => const SizedBox(
+                height: 200,
                 child: Center(child: CircularProgressIndicator())),
             error: (_, __) => const SizedBox.shrink(),
           ),
@@ -252,112 +261,258 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _UsersByRoleBarChart extends StatelessWidget {
+// ─── Users by Role Card ───────────────────────────────────────────────────────
+
+class _UsersByRoleCard extends StatefulWidget {
   final List byRole;
-  const _UsersByRoleBarChart({required this.byRole});
+  const _UsersByRoleCard({required this.byRole});
 
   @override
-  Widget build(BuildContext context) {
-    const roleColors = <String, Color>{
-      'student':   AdminColors.primary,
-      'moderator': AdminColors.accent,
-      'lecturer':  AdminColors.info,
-      'admin':     AdminColors.grey600,
-    };
+  State<_UsersByRoleCard> createState() => _UsersByRoleCardState();
+}
 
-    final groups = <BarChartGroupData>[];
-    final labels = <String>[];
-    for (int i = 0; i < byRole.length; i++) {
-      final r     = byRole[i] as Map;
-      final role  = r['role']?.toString() ?? '';
-      final count = double.tryParse(r['count'].toString()) ?? 0;
-      final color = roleColors[role] ?? AdminColors.grey300;
-      final label = role.isNotEmpty
-          ? '${role[0].toUpperCase()}${role.substring(1)}'
-          : '?';
-      labels.add(label);
-      groups.add(BarChartGroupData(
-        x: i,
-        barRods: [
-          BarChartRodData(
-            toY: count,
-            color: color,
-            width: 28,
-            borderRadius: BorderRadius.circular(4),
+class _UsersByRoleCardState extends State<_UsersByRoleCard> {
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.byRole.fold<int>(0, (sum, r) {
+      final count = int.tryParse((r as Map)['count'].toString()) ?? 0;
+      return sum + count;
+    });
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
-      ));
-    }
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Users by Role',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                color: AdminColors.grey900,
-              ),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Users by Role',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: AdminColors.grey900,
             ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 200,
-              child: groups.isEmpty
-                  ? const Center(
-                      child: Text('No data',
-                          style: TextStyle(color: AdminColors.grey600)))
-                  : BarChart(BarChartData(
-                      gridData: const FlGridData(show: false),
-                      borderData: FlBorderData(show: false),
-                      titlesData: FlTitlesData(
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            getTitlesWidget: (v, _) {
-                              final idx = v.toInt();
-                              if (idx < 0 || idx >= labels.length) {
-                                return const SizedBox.shrink();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  labels[idx],
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AdminColors.grey600,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 32,
-                            getTitlesWidget: (v, _) => Text(
-                              v.toInt().toString(),
-                              style: const TextStyle(
-                                  fontSize: 10, color: AdminColors.grey600),
-                            ),
-                          ),
-                        ),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      barGroups: groups,
-                    )),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Total Users: $total',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AdminColors.grey600,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+          if (widget.byRole.isEmpty)
+            const Center(
+              child: Text('No data',
+                  style: TextStyle(color: AdminColors.grey600)),
+            )
+          else
+            ...widget.byRole.map((r) {
+              final map = r as Map;
+              final role = map['role']?.toString() ?? '';
+              final count =
+                  int.tryParse(map['count'].toString()) ?? 0;
+              final color =
+                  _roleColors[role] ?? const Color(0xFF6B7280);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _RoleProgressRow(
+                  role: role,
+                  count: count,
+                  total: total,
+                  color: color,
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
 }
 
+// ─── Role Progress Row ────────────────────────────────────────────────────────
+
+class _RoleProgressRow extends StatefulWidget {
+  final String role;
+  final int count;
+  final int total;
+  final Color color;
+
+  const _RoleProgressRow({
+    required this.role,
+    required this.count,
+    required this.total,
+    required this.color,
+  });
+
+  @override
+  State<_RoleProgressRow> createState() => _RoleProgressRowState();
+}
+
+class _RoleProgressRowState extends State<_RoleProgressRow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  IconData _iconForRole(String role) {
+    switch (role) {
+      case 'student':
+        return Icons.school;
+      case 'moderator':
+        return Icons.verified_user;
+      case 'lecturer':
+        return Icons.cast_for_education;
+      case 'admin':
+        return Icons.admin_panel_settings;
+      default:
+        return Icons.person;
+    }
+  }
+
+  String _titleCase(String s) {
+    if (s.isEmpty) return s;
+    return '${s[0].toUpperCase()}${s.substring(1)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction =
+        widget.total > 0 ? widget.count / widget.total : 0.0;
+    final pct = (fraction * 100).toStringAsFixed(1);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Role icon circle
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: widget.color.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            _iconForRole(widget.role),
+            color: widget.color,
+            size: 18,
+          ),
+        ),
+        const SizedBox(width: 12),
+
+        // Role name + progress bar
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _titleCase(widget.role),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AdminColors.grey900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return AnimatedBuilder(
+                    animation: _animation,
+                    builder: (context, _) {
+                      return Stack(
+                        children: [
+                          // Background bar
+                          Container(
+                            height: 8,
+                            width: constraints.maxWidth,
+                            decoration: BoxDecoration(
+                              color: AdminColors.grey300,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          // Filled portion
+                          Container(
+                            height: 8,
+                            width: _animation.value *
+                                fraction *
+                                constraints.maxWidth,
+                            decoration: BoxDecoration(
+                              color: widget.color,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+
+        // Count badge + percentage
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: widget.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '${widget.count}',
+                style: TextStyle(
+                  color: widget.color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '$pct%',
+              style: const TextStyle(
+                color: AdminColors.grey600,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
