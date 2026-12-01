@@ -1,239 +1,87 @@
 # CampusCore
 
-> **Learn. Connect. Achieve.**
+**Learn. Connect. Achieve.**
 
-CampusCore is an open-source academic platform designed to help Nigerian university students learn, collaborate, and succeed. It launches with LAUTECH's Fisheries & Aquaculture Department and is built to scale across all departments, all Nigerian universities, and eventually internationally.
-
-[![GitHub stars](https://img.shields.io/github/stars/TheHalalHunter/CampusCore?style=social)](https://github.com/TheHalalHunter/CampusCore/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/TheHalalHunter/CampusCore)](https://github.com/TheHalalHunter/CampusCore/issues)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Stellar](https://img.shields.io/badge/Stellar-Integration%20Coming-7B61FF?logo=stellar)](STELLAR.md)
+CampusCore is an academic platform built for Nigerian university students. Phase 1 pilot targets the Fisheries & Aquaculture Department at LAUTECH. The platform is designed to scale to all LAUTECH departments and then to every Nigerian university.
 
 ---
 
-## 🌟 Next Wave — Stellar Integration
+## Live URLs
 
-CampusCore is integrating **Stellar blockchain** (Soroban smart contracts) to give students true ownership of their academic achievements:
-
-- 🪙 **Reputation Token (CRT)** — on-chain, tamper-proof reputation points
-- 🏅 **Verifiable Badges** — achievement NFTs in your Freighter wallet
-- 📄 **Contribution Proof** — on-chain record of every approved resource upload
-- 🎓 **Academic Certificates** — blockchain-verified completion credentials
-
-**We need Rust, JavaScript, and Flutter developers to build this layer.**
-See [STELLAR.md](STELLAR.md) for the full spec and how to get involved.
-
----
-
-## 🤝 Contributing
-
-CampusCore is open for contributions. We welcome developers of all levels.
-
-**Quick start:**
-
-1. Read [CONTRIBUTING.md](CONTRIBUTING.md)
-2. Browse [open issues](https://github.com/TheHalalHunter/CampusCore/issues)
-3. Pick one labelled `good first issue` or `help wanted`
-4. Fork, build, and open a PR against the `develop` branch
-
-**Priority areas right now:**
-
-- **Stellar Integration** ⭐ — on-chain reputation, badges, contribution proof
-- Testing & QA — unit tests for backend modules, widget tests for Flutter
-- Google Play release preparation
-
----
-
-## Project Structure
-
-```
-CampusCore/
-├── mobile_app/          # Flutter Android/iOS/Web app
-├── web_app/             # Flutter Web (student-facing)
-├── admin_dashboard/     # Flutter Web admin panel
-├── backend/             # NestJS REST API
-├── stellar/             # Soroban smart contracts + SDK
-├── database/            # PostgreSQL schema & migrations
-├── api/                 # API documentation
-└── documentation/       # PRD, architecture, design specs
-```
+| Service | URL |
+|---------|-----|
+| Student Web App | https://campuscore-5658f.web.app |
+| Admin Dashboard | https://campuscore-admin.web.app |
+| Backend API | https://campuscore-bfrq.onrender.com/api/v1 |
+| API Docs (Swagger) | https://campuscore-bfrq.onrender.com/api/docs |
 
 ---
 
 ## Tech Stack
 
-| Layer           | Technology                         |
-| --------------- | ---------------------------------- |
-| Mobile App      | Flutter (Android first, then iOS)  |
-| Web App         | Flutter Web                        |
-| Admin Dashboard | Flutter Web                        |
-| Backend API     | NestJS (Node.js + TypeScript)      |
-| Database        | PostgreSQL 15                      |
-| Authentication  | Firebase Authentication            |
-| File Storage    | Firebase Storage                   |
-| Notifications   | Firebase Cloud Messaging           |
-| AI Assistant    | OpenAI API (gpt-4o-mini)           |
-| Blockchain      | Stellar / Soroban (coming)         |
-| Wallet          | Freighter (coming)                 |
+| Layer | Technology |
+|-------|-----------|
+| Mobile App | Flutter (Android-first) |
+| Web App | Flutter Web |
+| Admin Dashboard | Flutter Web |
+| Backend API | NestJS (Node.js + TypeScript) |
+| Database | PostgreSQL 15, hosted on Supabase |
+| Auth | Firebase Authentication |
+| File Storage | Supabase Storage |
+| Push Notifications | Firebase Cloud Messaging (FCM) |
+| Email | Brevo HTTP API (300 emails/day free) |
+| AI Assistant | Groq (OpenAI-compatible API) |
+| Blockchain | Stellar / Soroban smart contracts (reputation + badges) |
+| State Management | Riverpod (Flutter) |
+| Navigation | GoRouter (Flutter) |
+| HTTP Client | Dio (Flutter) |
+| Local Storage | Hive + SharedPreferences (Flutter) |
+| Backend Hosting | Render |
+| Web/Admin Hosting | Firebase Hosting |
+| Monitoring | UptimeRobot |
+| Security Alerts | Telegram Bot |
 
 ---
 
-## Launch Phases
+## Prerequisites
 
-| Phase | Scope                                              |
-| ----- | -------------------------------------------------- |
-| 1     | Fisheries & Aquaculture, LAUTECH ← **We are here** |
-| 2     | All LAUTECH departments                            |
-| 3     | Other Nigerian universities                        |
-| 4     | International expansion                            |
-
----
-
-## Development Sprints
-
-| Sprint | Module                        | Status      |
-| ------ | ----------------------------- | ----------- |
-| 1      | Project Setup                 | ✅ Done     |
-| 2      | Authentication                | ✅ Done     |
-| 3      | Home Dashboard                | ✅ Done     |
-| 4      | Course Module                 | ✅ Done     |
-| 5      | Resource Library              | ✅ Done     |
-| 6      | Community Q&A                 | ✅ Done     |
-| 7      | AI Study Assistant            | ✅ Done     |
-| 8      | Progress Tracker              | ✅ Done     |
-| 9      | GPA Calculator                | ✅ Done     |
-| 10     | Admin Dashboard               | ✅ Done     |
-| 11     | Auth Completion               | ✅ Done     |
-| 12     | Connections                   | ✅ Done     |
-| 13     | Global Search                 | ✅ Done     |
-| 14     | Community Extension           | ✅ Done     |
-| 15     | Offline Caching               | ✅ Done     |
-| 16     | Admin Completion              | ✅ Done     |
-| 17     | Infinite Scroll / Pagination       | ✅ Done     |
-| 18     | Stellar Integration           | ⭐ Next Wave |
-| 18     | Testing & QA                  | 🔓 Open     |
-| 19     | Google Play Release           | ⏳          |
+- **Flutter SDK 3.x** — verify with `flutter --version`
+- **Node.js 18+** — verify with `node --version`
+- **Git**
+- **Firebase CLI** — `npm install -g firebase-tools`
+- **A PostgreSQL client** (optional, for direct DB inspection — e.g. psql, TablePlus, DBeaver)
 
 ---
 
-## What's Built
+## Local Development Setup
 
-### Backend (NestJS)
-
-All 15 modules fully implemented:
-
-| Module          | Endpoints                                                         |
-| --------------- | ----------------------------------------------------------------- |
-| **Auth**        | Login/register via Firebase, JWT refresh                         |
-| **Users**       | Profile CRUD, accept integrity policy, reputation points          |
-| **Departments** | List, create, update (admin)                                      |
-| **Courses**     | List by dept/level, create/update (admin)                         |
-| **Resources**   | Upload, approve/reject, download tracking                         |
-| **Community**   | Q&A questions, answers, upvote/downvote, flag, verify             |
-| **Discussions** | Level-based threads, replies, pin, flag (new)                     |
-| **AI**          | Explain, quiz, flashcards, summarise, predict topics + usage log  |
-| **Progress**    | Topic completion, course progress, semester overview              |
-| **Gamification**| Reputation events, badge award + on-chain via Stellar             |
-| **Notifications**| Create, list, mark read                                          |
-| **Admin**       | Platform stats, user management, role changes                     |
-| **Exam Lock**   | Create/list/delete exam lock periods, AI+discussion restrictions  |
-| **Connections** | Send/accept/remove/list peer connections (new)                    |
-| **Search**      | Global search across courses, resources, Q&A (new)               |
-| **Stellar**     | Wallet connect, on-chain reputation, badge mint, contribution proof|
-
-### Mobile App (Flutter)
-
-All screens built and wired to real backend data:
-
-| Screen                     | Description                                             |
-| -------------------------- | ------------------------------------------------------- |
-| Onboarding                 | App intro flow                                          |
-| Login / Register           | Firebase email + Google sign-in                         |
-| **Integrity Policy**       | Scroll-to-accept policy screen, first login gate (new)  |
-| Home                       | Personalized dashboard                                  |
-| Courses                    | Course list, detail, level filter                       |
-| Resources                  | Course resources, viewer, upload                        |
-| Community Q&A              | Questions, answers, upvote/downvote (new)               |
-| **Discussions**            | Level-based threads, thread detail, reply (new)         |
-| AI Assistant               | Explain, quiz, flashcards, summarise                    |
-| Progress                   | Topic completion, course/semester overview              |
-| GPA Calculator             | Nigerian 5-point GPA/CGPA calculator                    |
-| Library                    | Bookmarked resources (local state)                      |
-| **Search**                 | Global search — courses, resources, questions (new)     |
-| Profile                    | Own profile view                                        |
-| **Public Profile**         | Peer profile with connect button (new)                  |
-| Notifications              | Notification list, mark read                            |
-
-### Admin Dashboard (Flutter Web)
-
-| Screen                     | Description                                             |
-| -------------------------- | ------------------------------------------------------- |
-| Dashboard                  | Platform stats overview                                 |
-| Users                      | User list, suspend, role change                         |
-| Moderation                 | Pending resource queue, approve/reject                  |
-| Departments                | Department management                                   |
-| **Courses**                | Course management — create/edit per department (new)    |
-| **Exam Lock**              | Create/delete exam lock periods, AI + discussion control (new) |
-| **Gamification**           | Badge distribution, reputation leaderboard (new)        |
-| Reports                    | Flagged content reports                                 |
-| Settings                   | Platform settings                                       |
-
-### Recent Fixes (Codebase Audit)
-
-- `ResponseInterceptor` and `AllExceptionsFilter` now registered globally in `main.ts`
-- `ConfigService` replaces all `process.env` direct access
-- AI default model corrected to `gpt-4o-mini`
-- AI usage logging wired end-to-end
-- Firebase config rewritten as injectable `FirebaseAdminService`
-- Route ordering fixed (`moderation/pending`, `exam-lock/active` before `:id` params)
-- Community DTOs added (`PostQuestionDto`, `PostAnswerDto`)
-- Gamification badge thresholds separated (Bookworm 50, Community Helper 75)
-- `library_provider.dart` broken `/personal-library` calls removed
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js >= 18
-- Flutter SDK >= 3.16
-- PostgreSQL 15
-- Firebase project
-
-### Backend (Local)
+### Backend
 
 ```bash
 cd backend
 npm install
 cp .env.example .env
-# Fill in your credentials
+# Edit .env and fill in all required values (see Environment Variables section below)
 npm run start:dev
+# API available at http://localhost:3000/api/v1
+# Swagger docs at http://localhost:3000/api/docs
 ```
 
-### Backend (Production — Railway)
+### Web App
 
-Live API: **https://campuscore-production-3f94.up.railway.app/api/v1**
+```bash
+cd web_app
+flutter pub get
+flutter run -d chrome
+```
 
-1. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub
-2. Set root directory to `backend`
-3. Add all `.env` variables in Railway environment tab
-4. Railway auto-builds from `Dockerfile` and gives you a URL
-5. Set `ALLOWED_ORIGINS` to your Flutter web URL
-
-### Mobile App (Local)
+### Mobile App
 
 ```bash
 cd mobile_app
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1
-# Or use run_app.bat
-```
-
-### Mobile App (Production build)
-
-```bash
-flutter build apk --dart-define=API_BASE_URL=https://your-app.railway.app/api/v1
+# Connect an Android device or start an emulator first
+flutter run
 ```
 
 ### Admin Dashboard
@@ -241,46 +89,297 @@ flutter build apk --dart-define=API_BASE_URL=https://your-app.railway.app/api/v1
 ```bash
 cd admin_dashboard
 flutter pub get
-flutter run -d web-server --web-port 5081 --dart-define=API_BASE_URL=http://localhost:3000/api/v1
-# Or use run_admin.bat
+flutter run -d chrome
 ```
-
-### Database Migrations
-
-Run all files in `database/migrations/` in order in Supabase SQL editor:
-- `001_add_missing_tables.sql`
-- `002_add_fcm_token.sql`
-- `003_add_study_streaks.sql`
 
 ---
 
-## Documentation
+## Environment Variables
 
-| Document                                                                                 | Description                      |
-| ---------------------------------------------------------------------------------------- | -------------------------------- |
-| [PRD.md](documentation/PRD.md)                                                           | Full product requirements        |
-| [ARCHITECTURE.md](documentation/ARCHITECTURE.md)                                         | System architecture              |
-| [API.md](api/API.md)                                                                     | REST API documentation           |
-| [STELLAR.md](STELLAR.md)                                                                 | Stellar/Soroban integration spec |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                                                       | How to contribute                |
+All variables are templated in `backend/.env.example`. Copy it to `backend/.env` and fill in every value before running locally. For production, set these in Render Dashboard → your service → **Environment**.
+
+| Variable | Description | Where to get it |
+|----------|-------------|----------------|
+| `NODE_ENV` | `development` or `production` | Set manually |
+| `PORT` | Port the API listens on (default 3000) | Set manually |
+| `APP_URL` | Full URL of the backend | Set manually |
+| `CORS_ORIGINS` | Comma-separated allowed origins | Set to your deployed URLs |
+| `JWT_SECRET` | Secret for signing access tokens | Generate a random 64-char string |
+| `JWT_EXPIRES_IN` | Access token TTL (e.g. `7d`) | Set manually |
+| `JWT_REFRESH_SECRET` | Secret for refresh tokens | Generate a random 64-char string |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh token TTL (e.g. `30d`) | Set manually |
+| `REFRESH_TOKEN_SECRET` | Alias for refresh secret | Same as `JWT_REFRESH_SECRET` |
+| `REFRESH_TOKEN_EXPIRY` | Refresh expiry | Same as `JWT_REFRESH_EXPIRES_IN` |
+| `EMAIL_VERIFICATION_SECRET` | Secret for email verification tokens | Generate a random 64-char string |
+| `SMTP_HOST` | SMTP server hostname | Your email provider |
+| `SMTP_PORT` | SMTP port (587 for TLS) | Your email provider |
+| `SMTP_USER` | SMTP username/email | Your email provider |
+| `SMTP_PASS` | SMTP password or app password | Your email provider |
+| `SMTP_FROM` | From address shown in emails | Set manually |
+| `BREVO_API_KEY` | Brevo HTTP email API key | console.brevo.com → API Keys |
+| `DB_HOST` | PostgreSQL host | Supabase project → Settings → Database |
+| `DB_PORT` | PostgreSQL port (5432) | Supabase project → Settings → Database |
+| `DB_USERNAME` | PostgreSQL username | Supabase project → Settings → Database |
+| `DB_PASSWORD` | PostgreSQL password | Supabase project → Settings → Database |
+| `DB_NAME` | PostgreSQL database name | Supabase project → Settings → Database |
+| `FIREBASE_PROJECT_ID` | Firebase project ID | Firebase Console → Project Settings |
+| `FIREBASE_PRIVATE_KEY` | Firebase service account private key | Firebase Console → Service Accounts → Generate key |
+| `FIREBASE_CLIENT_EMAIL` | Firebase service account email | Firebase Console → Service Accounts |
+| `FIREBASE_STORAGE_BUCKET` | Firebase Storage bucket name | Firebase Console → Storage |
+| `OPENAI_API_KEY` | AI provider API key (Groq) | console.groq.com → API Keys |
+| `OPENAI_MODEL` | Model name (e.g. `openai/gpt-oss-20b`) | Your AI provider |
+| `OPENAI_BASE_URL` | AI provider base URL — Groq: `https://api.groq.com/openai/v1` | Your AI provider |
+| `STELLAR_NETWORK` | `testnet` or `mainnet` | Set manually |
+| `STELLAR_BACKEND_SECRET` | Stellar keypair secret for minting | Stellar Lab or Freighter wallet |
+| `STELLAR_REPUTATION_CONTRACT_ID` | Soroban contract ID for reputation | From deployment |
+| `STELLAR_BADGE_CONTRACT_ID` | Soroban contract ID for badges | From deployment |
+| `STELLAR_CONTRIBUTION_CONTRACT_ID` | Soroban contract ID for contributions | From deployment |
+| `THROTTLE_TTL` | Rate-limit window in seconds (default 60) | Set manually |
+| `THROTTLE_LIMIT` | Max requests per window (default 100) | Set manually |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token for security alerts | @BotFather on Telegram |
+| `TELEGRAM_CHAT_ID` | Telegram chat/user ID to receive alerts | Use @userinfobot on Telegram |
+
+---
+
+## Deployment
+
+### Backend (Render — auto-deploys on push to main)
+
+```bash
+git push origin main
+# Render detects the push and redeploys automatically
+# Check https://dashboard.render.com for build logs
+```
+
+### Web App & Admin Dashboard (Firebase Hosting)
+
+```bash
+# Web app
+cd web_app
+flutter build web --release
+firebase deploy --only hosting:campuscore-web
+
+# Admin dashboard
+cd admin_dashboard
+flutter build web --release
+firebase deploy --only hosting:campuscore-admin
+```
+
+### Mobile App (Android APK)
+
+```bash
+cd mobile_app
+flutter build apk --release
+# Output: mobile_app/build/app/outputs/flutter-apk/app-release.apk
+```
+
+---
+
+## Third-Party Services
+
+| Service | Purpose | Free Tier | Dashboard |
+|---------|---------|-----------|----------|
+| **Firebase** | Auth, Hosting, FCM push notifications | Generous free tier (Spark plan) | https://console.firebase.google.com |
+| **Supabase** | PostgreSQL database + file storage | 500 MB DB, 1 GB storage free | https://supabase.com/dashboard |
+| **Render** | Backend (NestJS) hosting | 750 hrs/month free (spins down after inactivity) | https://dashboard.render.com |
+| **Brevo** | Transactional email (verification, welcome) | 300 emails/day free | https://app.brevo.com |
+| **Groq** | AI assistant (OpenAI-compatible API) | Free tier with rate limits | https://console.groq.com |
+| **Stellar / Soroban** | Blockchain reputation + badge contracts | Free on testnet | https://stellar.expert |
+| **UptimeRobot** | Uptime monitoring + keep-alive pings | 50 monitors free | https://uptimerobot.com |
+| **Telegram Bot** | Security attack alerts sent to admin | Free | https://t.me/BotFather |
+| **GitHub** | Source code hosting | Free for public/private repos | https://github.com/TheHalalHunter/CampusCore |
+
+> **Note:** Keep the Telegram bot token and chat ID private — do not commit them to source code. Store them only in environment variables or a password manager.
+
+---
+
+## Database Backup & Restore
+
+### Backup (Supabase)
+
+1. Go to https://supabase.com/dashboard → your project → **Database** → **Backups**
+2. Supabase takes automatic daily backups on the free tier (last 7 days on Pro plan).
+3. For a manual dump:
+
+```bash
+pg_dump "postgresql://postgres:<password>@<host>:5432/postgres" > backup_$(date +%Y%m%d).sql
+```
+
+Connection details: Supabase Dashboard → Project Settings → Database → Connection string.
+
+### Restore
+
+```bash
+psql "postgresql://postgres:<password>@<host>:5432/postgres" < backup_20250101.sql
+```
+
+### Re-run schema from scratch
+
+```bash
+psql "postgresql://postgres:<password>@<host>:5432/postgres" < database/schema.sql
+```
+
+---
+
+## Features Built
+
+### Authentication & Security
+- Firebase Auth integration — tokens verified server-side by Firebase Admin SDK
+- JWT access tokens + refresh token rotation
+- Email verification flow (Brevo transactional email)
+- Academic Integrity Policy acceptance gate on first login
+- Role system: student, moderator, lecturer, admin
+- Rate limiting via `@nestjs/throttler` (100 req / 60 s per IP)
+- Helmet HTTP security headers
+- CORS restricted to known origins
+- Input validation on all DTOs with `class-validator`
+- SQL injection prevention via TypeORM parameterized queries
+- HTML sanitization with `sanitize-html`
+- Brute-force protection with Telegram attack alerts
+
+### User Management
+- Registration and login (Firebase Auth + JWT)
+- Profile editing (name, avatar, phone, bio)
+- Avatar upload to Supabase Storage
+- Academic level and matric number fields
+- Stellar wallet address linking
+- Role-based access control (`@Roles()` + `RolesGuard`)
+
+### Departments & Universities
+- Multi-university registry for future expansion
+- Department management (create, list, activate/deactivate)
+- Seed data: LAUTECH Fisheries & Aquaculture Department
+
+### Courses
+- Course catalog per department and academic level
+- Filtering by level, semester, and department
+- Credit units tracking
+- CRUD operations (admin/lecturer only for create/edit)
+
+### Resources
+- File upload (PDF, slides, notes, past questions) to Supabase Storage
+- Resource types: lecture note, past question, slide, practical manual, assignment, other
+- Moderator approval workflow (pending → approved / rejected)
+- Download count tracking
+- Resource versioning
+- Personal library (save/bookmark resources)
+
+### Q&A Community
+- Ask questions with tags, course link, and academic level
+- Post answers to questions
+- Upvoting questions and answers
+- Moderator answer verification (marks the best answer as verified)
+- Flagging inappropriate content
+- View count tracking on questions
+- Resolved / unresolved status
+
+### Discussions
+- General department-level discussion threads
+- Separate from Q&A — for open-ended conversations
+
+### AI Assistant
+- OpenAI-compatible chat powered by Groq
+- Exam-question pattern detection (AI refuses to answer suspected live exam questions)
+- Exam lock enforcement — AI is fully disabled when admin activates exam lock
+- Conversation history within a session
+
+### Progress Tracking
+- Topic-by-topic completion tracking per course per user
+- Mark topics complete / incomplete
+- Progress percentage per course
+
+### GPA Calculator
+- Nigerian 5-point grading scale (A=5, B=4, C=3, D=2, E=1, F=0)
+- Semester GPA calculation with credit-unit weighting
+- Cumulative GPA across all semesters
+- Grade classification: First Class (4.5+), Second Upper (3.5+), Second Lower (2.4+), Third Class (1.5+)
+- Stored semester records with full course data in JSONB
+
+### Gamification
+- Reputation points: upload approved (+10), helpful answer +5, answer posted (+2), question posted (+1)
+- Badge system with 5 badges: Fresh Scholar, Bookworm, Top Contributor, Community Helper, AI Explorer
+- Badges checked and awarded automatically after every reputation-changing event
+- Reputation event audit trail in `reputation_events` table
+
+### Connections
+- Mutual connection requests (both users must accept)
+- Accept / decline connection requests
+- Connection feed
+
+### Study Groups
+- Create study groups per department
+- Join and leave groups
+- Member management with capacity limit
+
+### Notifications
+- In-app notification centre
+- Firebase FCM push notifications for key events (resource approved, answer verified, badge earned, exam lock, etc.)
+- Unread count badge
+
+### Search
+- Cross-entity search across users, resources, questions, and courses
+
+### Admin Panel
+- User management (view, edit roles, deactivate/ban)
+- Resource approval queue (approve / reject with note)
+- Platform statistics dashboard
+- Announcements
+- Audit log of every admin action
+- Exam lock toggle
+
+### Exam Lock
+- Admin toggle that disables AI assistant and discussions platform-wide
+- Students receive a notification when exam lock activates
+
+### Stellar Blockchain
+- On-chain reputation tracking via Soroban smart contracts
+- On-chain badge minting
+- On-chain contribution tracking
+- Backend keypair for minting on behalf of users
+
+### Audit Log
+- Every admin action is recorded with actor, action type, target, and timestamp
+
+---
+
+## Security Measures
+
+- Firebase Authentication — tokens verified server-side by Firebase Admin SDK
+- JWT access + refresh token rotation
+- Helmet HTTP security headers
+- CORS restricted to known origins (`campuscore-5658f.web.app`, `campuscore-admin.web.app`)
+- Rate limiting via `@nestjs/throttler` (100 req / 60 s per IP)
+- Input validation on all DTOs with `class-validator`
+- SQL injection prevention via TypeORM parameterized queries
+- HTML sanitization with `sanitize-html`
+- Role-based access control (`@Roles()` + `RolesGuard`)
+- Academic Integrity Policy acceptance gate on first login
+- Exam lock — admin can disable AI and discussions globally
+- Telegram Bot alerts for detected attack traffic
+- UptimeRobot monitoring with downtime email alerts
+- Supabase Row Level Security (RLS) on storage buckets
 
 ---
 
 ## User Roles
 
-| Role      | Permissions                                     |
-| --------- | ----------------------------------------------- |
-| Student   | Study, collaborate, track progress, earn badges |
-| Moderator | Approve resources, verify answers, pin content  |
-| Lecturer  | Upload official notes, post announcements       |
-| Admin     | Full platform management                        |
+| Role | Permissions |
+|------|-------------|
+| **student** | Browse courses/resources, upload resources (pending approval), ask/answer questions, use AI, track progress, calculate GPA, connect with peers |
+| **moderator** | All student permissions + approve/reject resources, verify answers, resolve reports, pin content |
+| **lecturer** | All student permissions + upload official notes/announcements, mark content as official |
+| **admin** | Full platform control — manage users, roles, departments, exam lock, announcements, audit log, platform stats |
 
 ---
 
-## License
+## Known Issues & Future Work
 
-Copyright © 2026 CampusCore. All rights reserved.
-
----
-
-_Built with ❤️ for Nigerian students. Join us — every contribution counts._
+- **Custom domain**: Currently on `campuscore-5658f.web.app`. Purchase a domain and configure Firebase Hosting + a Render custom domain.
+- **Redis for persistent lockout**: Current brute-force protection is in-memory (resets on deploy). Replace with a Redis-backed store (e.g. Upstash free tier) for persistent lockout across restarts.
+- **iOS app**: Only Android is built. iOS requires a Mac + Apple Developer account ($99/year).
+- **Render cold starts**: Free tier spins down after inactivity. UptimeRobot pings keep it alive, but the first request after a sleep takes ~30 s. Upgrade to a paid Render instance to eliminate cold starts.
+- **Supabase free tier limits**: 500 MB database, 1 GB storage. Monitor usage and upgrade when approaching limits.
+- **Email deliverability**: Brevo free tier is 300 emails/day. Add a custom sending domain in Brevo for better deliverability (reduces spam folder delivery).
+- **Stellar contracts on testnet**: Migrate to mainnet when ready for production reputation tracking.
+- **More universities**: The platform supports multiple universities. Add new ones via the admin panel.
+- **Swagger in production**: Swagger UI is currently disabled in production (`NODE_ENV=production`). It is available locally at `http://localhost:3000/api/docs`.
