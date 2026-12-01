@@ -1,11 +1,11 @@
 {
     "name": "CampusCore",
     "short_name": "CampusCore",
-    "start_url": ".",
+    "description": "Learn. Connect. Achieve.",
+    "start_url": "/",
     "display": "standalone",
-    "background_color": "#0A1628",
-    "theme_color": "#0A1628",
-    "description": "Learn. Connect. Achieve. The academic platform for Nigerian university students.",
+    "background_color": "#1A2332",
+    "theme_color": "#1A2332",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

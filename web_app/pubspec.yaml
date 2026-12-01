@@ -39,6 +39,9 @@ dependencies:
   # File picker (Wasm-compatible replacement for dart:html file input)
   file_picker: ^8.1.2
 
+  # Web interop (PWA install prompt)
+  web: ^1.1.0
+
   # Utilities
   intl: ^0.19.0
 
