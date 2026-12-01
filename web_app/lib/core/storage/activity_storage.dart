@@ -24,6 +24,8 @@ class ActivityStorage {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final list = _readList(prefs, _resourcesKey);
+    // Remove existing entry with same id to avoid duplicates
+    list.removeWhere((item) => item['id'] == id);
     list.insert(0, {
       'id': id,
       'title': title,
@@ -44,6 +46,8 @@ class ActivityStorage {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final list = _readList(prefs, _questionsKey);
+    // Remove existing entry with same id to avoid duplicates
+    list.removeWhere((item) => item['id'] == id);
     list.insert(0, {
       'id': id,
       'title': title,
