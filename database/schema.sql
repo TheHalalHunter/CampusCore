@@ -21,11 +21,14 @@ CREATE TABLE departments (
   name            VARCHAR(200) NOT NULL,
   description     TEXT,
   university_name VARCHAR(200) NOT NULL,
+  duration_years  SMALLINT NOT NULL DEFAULT 5,
   is_active       BOOLEAN NOT NULL DEFAULT TRUE,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-INSERT INTO departments (name, university_name) VALUES ('Fisheries & Aquaculture', 'LAUTECH');
+INSERT INTO departments (name, university_name, description, duration_years) VALUES
+  ('Fisheries & Aquaculture', 'LAUTECH', 'Faculty of Renewable Natural Resources, Ladoke Akintola University of Technology', 5),
+  ('Wildlife and Ecotourism Management', 'LAUTECH', 'Faculty of Renewable Natural Resources, Ladoke Akintola University of Technology', 5);
 
 -- Users
 CREATE TABLE users (

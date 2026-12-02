@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, MaxLength, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, MaxLength, IsOptional, IsInt, Min, Max } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateDepartmentDto {
@@ -19,4 +19,11 @@ export class CreateDepartmentDto {
   @IsString()
   @MaxLength(500)
   description?: string;
+
+  @ApiPropertyOptional({ description: 'Programme duration in years (4, 5, or 6)', default: 5 })
+  @IsOptional()
+  @IsInt()
+  @Min(4)
+  @Max(6)
+  durationYears?: number;
 }

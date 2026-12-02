@@ -23,6 +23,9 @@ export class Department {
   @Column({ name: 'university_id', nullable: true })
   universityId: string;
 
+  @Column({ name: 'duration_years', type: 'smallint', default: 5 })
+  durationYears: number;
+
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
