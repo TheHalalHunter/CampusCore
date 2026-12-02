@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: campuscore-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: node dist/main
+    envVars:
+      - key: NODE_ENV
+        value: production
