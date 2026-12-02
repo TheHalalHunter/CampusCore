@@ -26,12 +26,12 @@ RUN apk add --no-cache python3 make g++
 
 # Install production dependencies only
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 
 # Copy compiled output from builder
 COPY --from=builder /app/dist ./dist
 
-# Expose port (Railway sets PORT env var)
+# Expose port
 EXPOSE 3000
 
 CMD ["node", "dist/main.js"]
