@@ -180,9 +180,7 @@ export class AuthService {
     if (emailDomain && DISPOSABLE_DOMAINS.has(emailDomain)) {
       // Send Telegram alert for disposable email attempt
       this.telegramService
-        .sendAlert(
-          `⚠️ Disposable Email Attempt — Email: ${email}, IP: ${ip ?? 'unknown'}`,
-        )
+        .sendAlert(`⚠️ Disposable Email Attempt — Email: ${email}, IP: ${ip ?? 'unknown'}`)
         .catch(() => {
           /* already logged inside sendAlert */
         });
@@ -227,12 +225,16 @@ export class AuthService {
             try {
               await this.usersService.deleteByEmail(email);
             } catch (dbErr) {
-              this.logger.error(`Failed to delete user from PostgreSQL during email rollback: ${(dbErr as Error).message}`);
+              this.logger.error(
+                `Failed to delete user from PostgreSQL during email rollback: ${(dbErr as Error).message}`,
+              );
             }
             try {
               await this.firebase.auth().deleteUser(uid);
             } catch (fbErr) {
-              this.logger.error(`Failed to delete Firebase account during email rollback: ${(fbErr as Error).message}`);
+              this.logger.error(
+                `Failed to delete Firebase account during email rollback: ${(fbErr as Error).message}`,
+              );
             }
             throw new ServiceUnavailableException(
               'Registration failed: could not send verification email. Please try again later.',
@@ -330,9 +332,7 @@ export class AuthService {
       // Reuse after rotation — treat as token theft
       await this.usersService.lockAccount(user.id);
       this.telegramService
-        .sendAlert(
-          `🚨 Possible Token Theft — User: ${user.email}, IP: ${ip ?? 'unknown'}`,
-        )
+        .sendAlert(`🚨 Possible Token Theft — User: ${user.email}, IP: ${ip ?? 'unknown'}`)
         .catch(() => {
           /* already logged inside sendAlert */
         });
@@ -362,7 +362,9 @@ export class AuthService {
         secret: this.config.get<string>('EMAIL_VERIFICATION_SECRET'),
       });
     } catch {
-      throw new UnauthorizedException('Invalid or expired verification link. Please request a new one.');
+      throw new UnauthorizedException(
+        'Invalid or expired verification link. Please request a new one.',
+      );
     }
 
     const user = await this.usersService.findById(payload.sub);

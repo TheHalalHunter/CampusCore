@@ -6,12 +6,20 @@ const sanitizeHtml = require('sanitize-html') as (input: string, options?: objec
 export class CreateStudyGroupDto {
   @IsString()
   @MaxLength(200)
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   name: string;
 
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   description?: string;
 
   @IsOptional()

@@ -1,18 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Keypair } from '@stellar/stellar-sdk';
 
 @Injectable()
 export class BadgeContractService {
   private readonly logger = new Logger(BadgeContractService.name);
-  private contractId: string;
 
-  constructor(private configService: ConfigService) {
-    this.contractId = this.configService.get('STELLAR_BADGE_CONTRACT_ID', '');
-    if (!this.contractId) {
-      this.logger.warn('STELLAR_BADGE_CONTRACT_ID not configured');
-    }
-  }
+  constructor() {}
 
   /**
    * Mint a badge NFT to a student's wallet

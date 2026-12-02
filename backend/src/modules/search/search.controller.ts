@@ -19,7 +19,12 @@ export class SearchController {
     enum: ['all', 'courses', 'resources', 'questions'],
     description: 'Result type filter',
   })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Max results per group (default 5)' })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Max results per group (default 5)',
+  })
   search(
     @Query('q') q: string,
     @Query('type') type: string = 'all',

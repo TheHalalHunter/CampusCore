@@ -9,13 +9,21 @@ export class PostQuestionDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(300)
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   title: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   body?: string;
 
   @ApiPropertyOptional()

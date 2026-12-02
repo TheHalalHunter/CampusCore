@@ -42,10 +42,7 @@ export class NotificationsController {
 
   @Post('fcm-token')
   @ApiOperation({ summary: 'Register/update the FCM device token for the current user' })
-  async registerFcmToken(
-    @CurrentUser('id') userId: string,
-    @Body() dto: RegisterFcmTokenDto,
-  ) {
+  async registerFcmToken(@CurrentUser('id') userId: string, @Body() dto: RegisterFcmTokenDto) {
     await this.usersService.updateFcmToken(userId, dto.token);
     return { saved: true };
   }

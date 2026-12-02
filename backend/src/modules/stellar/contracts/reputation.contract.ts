@@ -1,18 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Keypair } from '@stellar/stellar-sdk';
 
 @Injectable()
 export class ReputationContractService {
   private readonly logger = new Logger(ReputationContractService.name);
-  private contractId: string;
 
-  constructor(private configService: ConfigService) {
-    this.contractId = this.configService.get('STELLAR_REPUTATION_CONTRACT_ID', '');
-    if (!this.contractId) {
-      this.logger.warn('STELLAR_REPUTATION_CONTRACT_ID not configured');
-    }
-  }
+  constructor() {}
 
   /**
    * Call award_points on the reputation token contract

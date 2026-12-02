@@ -130,10 +130,9 @@ All variables are templated in `backend/.env.example`. Copy it to `backend/.env`
 | `OPENAI_MODEL` | Model name (e.g. `openai/gpt-oss-20b`) | Your AI provider |
 | `OPENAI_BASE_URL` | AI provider base URL — Groq: `https://api.groq.com/openai/v1` | Your AI provider |
 | `STELLAR_NETWORK` | `testnet` or `mainnet` | Set manually |
-| `STELLAR_BACKEND_SECRET` | Stellar keypair secret for minting | Stellar Lab or Freighter wallet |
-| `STELLAR_REPUTATION_CONTRACT_ID` | Soroban contract ID for reputation | From deployment |
-| `STELLAR_BADGE_CONTRACT_ID` | Soroban contract ID for badges | From deployment |
-| `STELLAR_CONTRIBUTION_CONTRACT_ID` | Soroban contract ID for contributions | From deployment |
+| `STELLAR_SECRET_KEY` | Funded Testnet keypair secret (anchor account) | `npx ts-node backend/scripts/generate-stellar-keypair.ts`, then fund via https://friendbot.stellar.org?addr=&lt;publicKey&gt; |
+| `STELLAR_PUBLIC_KEY` | Public key matching `STELLAR_SECRET_KEY` | From the same keypair |
+| `STELLAR_HORIZON_URL` | Horizon instance used for anchoring/verification | `https://horizon-testnet.stellar.org` |
 | `THROTTLE_TTL` | Rate-limit window in seconds (default 60) | Set manually |
 | `THROTTLE_LIMIT` | Max requests per window (default 100) | Set manually |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token for security alerts | @BotFather on Telegram |
@@ -332,10 +331,10 @@ psql "postgresql://postgres:<password>@<host>:5432/postgres" < database/schema.s
 - Students receive a notification when exam lock activates
 
 ### Stellar Blockchain
-- On-chain reputation tracking via Soroban smart contracts
-- On-chain badge minting
-- On-chain contribution tracking
-- Backend keypair for minting on behalf of users
+- **Resource verification on Stellar Testnet**: when a moderator approves a study material, the backend fetches the material from storage, computes a SHA-256 fingerprint of its bytes (bound to the resource id and course id — no PII, no file content on-chain), and anchors it in a Testnet transaction (`manageData` entry + memo)
+- The transaction hash, resource hash, and verification timestamp are stored on the resource row; a public `GET /stellar/verify/:resourceId` endpoint re-checks the anchor on-chain and reports whether the material still matches the anchored hash
+- Approval never depends on Stellar — any failure just skips the anchor
+- Reputation and badge Soroban contracts are scaffolded for a future phase
 
 ### Audit Log
 - Every admin action is recorded with actor, action type, target, and timestamp

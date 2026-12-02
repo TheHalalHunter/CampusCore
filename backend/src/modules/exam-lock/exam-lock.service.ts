@@ -32,7 +32,9 @@ export class ExamLockService {
     const saved = await this.examLockRepo.save(examLock);
 
     // Broadcast FCM push to all users with registered tokens
-    this._broadcastExamLock(saved).catch(() => {/* fail silently */});
+    this._broadcastExamLock(saved).catch(() => {
+      /* fail silently */
+    });
 
     return saved;
   }

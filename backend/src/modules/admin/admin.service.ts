@@ -142,8 +142,8 @@ export class AdminService {
         .select("TO_CHAR(DATE(r.created_at), 'YYYY-MM-DD')", 'date')
         .addSelect('COUNT(*)', 'count')
         .where('r.created_at >= :sevenDaysAgo', { sevenDaysAgo })
-        .groupBy("DATE(r.created_at)")
-        .orderBy("DATE(r.created_at)", 'ASC')
+        .groupBy('DATE(r.created_at)')
+        .orderBy('DATE(r.created_at)', 'ASC')
         .getRawMany(),
 
       this.usersRepo
@@ -151,8 +151,8 @@ export class AdminService {
         .select("TO_CHAR(DATE(u.created_at), 'YYYY-MM-DD')", 'date')
         .addSelect('COUNT(*)', 'count')
         .where('u.created_at >= :sevenDaysAgo', { sevenDaysAgo })
-        .groupBy("DATE(u.created_at)")
-        .orderBy("DATE(u.created_at)", 'ASC')
+        .groupBy('DATE(u.created_at)')
+        .orderBy('DATE(u.created_at)', 'ASC')
         .getRawMany(),
 
       this.usersRepo

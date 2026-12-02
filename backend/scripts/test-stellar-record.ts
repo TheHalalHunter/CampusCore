@@ -30,12 +30,25 @@ async function main() {
     .build();
   tx.sign(keypair);
   const result = await server.submitTransaction(tx);
-  console.log('TX HASH:', result.hash);
+  const txHash: string = result.hash;
+  console.log('TX HASH:', txHash);
 
-  // verify
-  const txs = await server.transactions().forAccount(keypair.publicKey()).call();
+  // Direct verification by transaction hash (exact, no pagination)
+  const direct = await server.transactions().transaction(txHash).call();
+  console.log('VERIFY BY TX HASH:', !!direct && (direct as any).successful !== false);
+
+  // Memo-scan verification with pagination
   const memo = resourceHash.substring(0, 28);
-  console.log('VERIFY:', txs.records.some((t: any) => t.memo === memo));
+  let page = await server.transactions().forAccount(keypair.publicKey()).call();
+  let found = false;
+  let pages = 0;
+  while (page && pages < 25) {
+    if (page.records.some((t: any) => t.memo === memo)) { found = true; break; }
+    const next = await page.next();
+    if (!next || !next.records?.length) break;
+    page = next; pages += 1;
+  }
+  console.log('VERIFY BY MEMO SCAN (paginated):', found);
 }
 main().catch((e) => {
   console.error('FAIL:', e?.response?.data?.extras?.result_codes ?? e?.message ?? e);

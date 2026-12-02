@@ -7,6 +7,18 @@ import { ReputationContractService } from './contracts/reputation.contract';
 import { BadgeContractService } from './contracts/badge.contract';
 import { ContributionContractService } from './contracts/contribution.contract';
 import { Resource } from '../resources/entities/resource.entity';
+import { computeResourceHash } from '../resources/utils/resource-hash';
+
+export interface ResourceVerification {
+  resourceHash: string | null;
+  txHash: string | null;
+  onChain: boolean;
+  /** true when the material fetched at verification time still hashes to the
+   *  anchored value; null when there is no anchor or the fetch failed */
+  contentHashMatches: boolean | null;
+  stellarVerifiedAt: Date | null;
+  explorerUrl: string | null;
+}
 
 @Injectable()
 export class StellarService {
@@ -109,11 +121,7 @@ export class StellarService {
   ): Promise<string> {
     try {
       this.logger.debug(`Recording contribution ${resourceHash} from ${studentAddress}`);
-      const txHash = await this.contributionContract.record(
-        studentAddress,
-        resourceHash,
-        courseId,
-      );
+      const txHash = await this.contributionContract.record(studentAddress, resourceHash, courseId);
       this.logger.log(`Recorded contribution — Tx: ${txHash}`);
       return txHash;
     } catch (error) {
@@ -165,30 +173,44 @@ export class StellarService {
    * Verify a resource by its database ID
    * Returns hash, tx, on-chain status, and explorer link
    */
-  async verifyResourceById(resourceId: string): Promise<{
-    resourceHash: string;
-    txHash: string;
-    onChain: boolean;
-    stellarVerifiedAt: Date;
-    explorerUrl: string;
-  }> {
+  async verifyResourceById(resourceId: string): Promise<ResourceVerification> {
     const resource = await this.resourcesRepository.findOne({ where: { id: resourceId } });
     if (!resource) {
       return {
         resourceHash: null,
         txHash: null,
         onChain: false,
+        contentHashMatches: null,
         stellarVerifiedAt: null,
         explorerUrl: null,
       };
     }
-    const onChain = resource.resourceHash
-      ? await this.contributionContract.verify(resource.resourceHash)
-      : false;
+
+    let onChain = false;
+    if (resource.stellarTxHash) {
+      // Exact single-transaction lookup — immune to account history length
+      onChain = await this.contributionContract.verifyByTransactionHash(resource.stellarTxHash);
+    } else if (resource.resourceHash) {
+      // Fallback for rows anchored before the tx hash was persisted
+      onChain = await this.contributionContract.verify(resource.resourceHash);
+    }
+
+    // Recompute the material fingerprint so a replaced file is detected
+    let contentHashMatches: boolean | null = null;
+    if (resource.resourceHash) {
+      const recomputed = await computeResourceHash(
+        resource.fileUrl,
+        resource.id,
+        resource.courseId,
+      );
+      contentHashMatches = recomputed === null ? null : recomputed === resource.resourceHash;
+    }
+
     return {
       resourceHash: resource.resourceHash ?? null,
       txHash: resource.stellarTxHash ?? null,
       onChain,
+      contentHashMatches,
       stellarVerifiedAt: resource.stellarVerifiedAt ?? null,
       explorerUrl: resource.stellarTxHash
         ? `https://stellar.expert/explorer/testnet/tx/${resource.stellarTxHash}`

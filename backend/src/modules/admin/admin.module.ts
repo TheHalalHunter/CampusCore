@@ -10,16 +10,7 @@ import { AdminService } from './admin.service';
 import { AdminController } from './admin.controller';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      User,
-      Resource,
-      Question,
-      Answer,
-      StudyGroup,
-      Department,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([User, Resource, Question, Answer, StudyGroup, Department])],
   providers: [AdminService],
   controllers: [AdminController],
 })

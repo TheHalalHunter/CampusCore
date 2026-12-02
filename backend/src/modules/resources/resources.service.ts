@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as crypto from 'crypto';
 import { Resource, ResourceStatus } from './entities/resource.entity';
 import { UserRole } from '../users/enums/user-role.enum';
 import { User } from '../users/entities/user.entity';
@@ -10,6 +9,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/entities/notification.entity';
 import { SubmitResourceDto } from './dto/submit-resource.dto';
 import { StellarService } from '../stellar/stellar.service';
+import { computeResourceHash } from './utils/resource-hash';
 
 @Injectable()
 export class ResourcesService {
@@ -88,7 +88,7 @@ export class ResourcesService {
     resource.status = status;
     resource.reviewedBy = reviewer.id;
     resource.reviewNote = reviewNote;
-    const saved = await this.repo.save(resource);
+    let latest = await this.repo.save(resource);
 
     // Award reputation points and notify uploader
     if (status === ResourceStatus.APPROVED) {
@@ -96,27 +96,63 @@ export class ResourcesService {
         where: { id: resource.uploaderId },
       });
 
-      // Anchor resource hash on Stellar Testnet — failure must never block approval
+      // Anchor a fingerprint of the actual material on Stellar Testnet —
+      // failure at any point must NEVER block the approval itself.
       try {
-        const resourceHash = crypto
-          .createHash('sha256')
-          .update(resource.fileUrl + resource.id + resource.courseId)
-          .digest('hex');
-        const uploaderAddress = uploader?.stellarAddress ?? this.stellarService.getBackendAddress();
-        const txHash = await this.stellarService.recordContribution(
-          uploaderAddress,
-          resourceHash,
+        const resourceHash = await computeResourceHash(
+          resource.fileUrl,
+          resource.id,
           resource.courseId,
         );
-        if (txHash) {
-          resource.stellarTxHash = txHash;
+        if (!resourceHash) {
+          this.logger.warn(
+            `Could not hash the material for resource ${resource.id} — skipping on-chain anchor`,
+          );
+        } else {
+          // Persist the hash BEFORE submitting on-chain, so a later DB
+          // failure can never leave an on-chain anchor with no DB record.
           resource.resourceHash = resourceHash;
-          resource.stellarVerifiedAt = new Date();
-          await this.repo.save(resource);
+          try {
+            latest = await this.repo.save(resource);
+          } catch (dbError) {
+            this.logger.error(
+              `Failed to persist resource hash for ${resource.id} — skipping on-chain anchor`,
+              dbError?.stack,
+            );
+            throw dbError; // handled by the outer catch — approval continues
+          }
+
+          let txHash: string | null = null;
+          try {
+            txHash = await this.stellarService.recordContribution(
+              uploader?.stellarAddress ?? this.stellarService.getBackendAddress(),
+              resourceHash,
+              resource.courseId,
+            );
+          } catch (stellarError) {
+            this.logger.warn(
+              `Stellar record failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+            );
+          }
+
+          if (txHash) {
+            resource.stellarTxHash = txHash;
+            resource.stellarVerifiedAt = new Date();
+            try {
+              latest = await this.repo.save(resource);
+            } catch (dbError) {
+              // The anchor exists on-chain but the row lost it — surface
+              // loudly so an operator can reconcile resource.id ↔ txHash.
+              this.logger.error(
+                `On-chain tx ${txHash} for resource ${resource.id} could not be persisted — anchor orphaned, reconcile manually`,
+                dbError?.stack,
+              );
+            }
+          }
         }
       } catch (stellarError) {
         this.logger.warn(
-          `Stellar record failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+          `Stellar anchoring skipped for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
         );
       }
 
@@ -150,7 +186,7 @@ export class ResourcesService {
       });
     }
 
-    return saved;
+    return latest;
   }
 
   /** Pending resources queue for moderators */

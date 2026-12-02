@@ -22,7 +22,11 @@ export class SubmitResourceDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(400)
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   title: string;
 
   @ApiProperty()
@@ -43,7 +47,11 @@ export class SubmitResourceDto {
   @IsOptional()
   @IsString()
   @MaxLength(2000)
-  @Transform(({ value }) => typeof value === 'string' ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} }) : value)
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? sanitizeHtml(value, { allowedTags: [], allowedAttributes: {} })
+      : value,
+  )
   description?: string;
 
   @ApiPropertyOptional({ maxLength: 20 })
