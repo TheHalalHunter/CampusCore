@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build
 
 # Verify dist was created
-RUN ls -la /app/dist/ && echo "Build successful"
+RUN ls -la /app/dist/src/ && echo "Build successful"
 
 # ─── Production stage ─────────────────────────────────────────────────────────
 FROM node:22-alpine AS production
@@ -35,9 +35,9 @@ RUN npm ci --omit=dev --ignore-scripts
 COPY --from=builder /app/dist ./dist
 
 # Verify dist was copied
-RUN ls -la /app/dist/ && echo "Copy successful"
+RUN ls -la /app/dist/src/ && echo "Copy successful"
 
 # Expose port
 EXPOSE 3000
 
-CMD ["node", "dist/main.js"]
+CMD ["node", "dist/src/main.js"]
