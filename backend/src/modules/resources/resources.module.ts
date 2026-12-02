@@ -6,6 +6,7 @@ import { ResourcesController } from './resources.controller';
 import { GamificationModule } from '../gamification/gamification.module';
 import { UsersModule } from '../users/users.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { StellarModule } from '../stellar/stellar.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     GamificationModule,
     UsersModule,
     NotificationsModule,
+    StellarModule,
   ],
   providers: [ResourcesService],
   controllers: [ResourcesController],

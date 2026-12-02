@@ -9,12 +9,13 @@ import { ContributionContractService } from './contracts/contribution.contract';
 import { UsersModule } from '../users/users.module';
 import { StellarWallet } from './entities/stellar-wallet.entity';
 import { StellarTransaction } from './entities/stellar-transaction.entity';
+import { Resource } from '../resources/entities/resource.entity';
 
 @Module({
   imports: [
     ConfigModule,
     UsersModule,
-    TypeOrmModule.forFeature([StellarWallet, StellarTransaction]),
+    TypeOrmModule.forFeature([StellarWallet, StellarTransaction, Resource]),
   ],
   providers: [
     StellarService,

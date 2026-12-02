@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as crypto from 'crypto';
 import { Resource, ResourceStatus } from './entities/resource.entity';
 import { UserRole } from '../users/enums/user-role.enum';
 import { User } from '../users/entities/user.entity';
@@ -8,14 +9,18 @@ import { GamificationService } from '../gamification/gamification.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/entities/notification.entity';
 import { SubmitResourceDto } from './dto/submit-resource.dto';
+import { StellarService } from '../stellar/stellar.service';
 
 @Injectable()
 export class ResourcesService {
+  private readonly logger = new Logger(ResourcesService.name);
+
   constructor(
     @InjectRepository(Resource)
     private readonly repo: Repository<Resource>,
     private readonly gamification: GamificationService,
     private readonly notifications: NotificationsService,
+    private readonly stellarService: StellarService,
   ) {}
 
   /** Public: approved resources — filtered by courseId and/or departmentId */
@@ -90,6 +95,31 @@ export class ResourcesService {
       const uploader = await this.repo.manager.findOne(User, {
         where: { id: resource.uploaderId },
       });
+
+      // Anchor resource hash on Stellar Testnet — failure must never block approval
+      try {
+        const resourceHash = crypto
+          .createHash('sha256')
+          .update(resource.fileUrl + resource.id + resource.courseId)
+          .digest('hex');
+        const uploaderAddress = uploader?.stellarAddress ?? this.stellarService.getBackendAddress();
+        const txHash = await this.stellarService.recordContribution(
+          uploaderAddress,
+          resourceHash,
+          resource.courseId,
+        );
+        if (txHash) {
+          resource.stellarTxHash = txHash;
+          resource.resourceHash = resourceHash;
+          resource.stellarVerifiedAt = new Date();
+          await this.repo.save(resource);
+        }
+      } catch (stellarError) {
+        this.logger.warn(
+          `Stellar record failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+        );
+      }
+
       await this.gamification.awardPoints(
         resource.uploaderId,
         'UPLOAD_APPROVED',

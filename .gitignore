@@ -45,3 +45,5 @@ apply_schema.ps1
 run_schema.bat
 push.bat
 setup.bat
+
+.agents/

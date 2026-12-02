@@ -1,9 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { Keypair } from '@stellar/stellar-sdk';
 import { ReputationContractService } from './contracts/reputation.contract';
 import { BadgeContractService } from './contracts/badge.contract';
 import { ContributionContractService } from './contracts/contribution.contract';
+import { Resource } from '../resources/entities/resource.entity';
 
 @Injectable()
 export class StellarService {
@@ -17,6 +20,8 @@ export class StellarService {
     private reputationContract: ReputationContractService,
     private badgeContract: BadgeContractService,
     private contributionContract: ContributionContractService,
+    @InjectRepository(Resource)
+    private readonly resourcesRepository: Repository<Resource>,
   ) {
     this.initializeNetwork();
   }
@@ -32,9 +37,9 @@ export class StellarService {
       ? 'https://soroban-testnet.stellar.org'
       : 'https://soroban-mainnet.stellar.org';
 
-    const backendSecret = this.configService.get('STELLAR_BACKEND_SECRET');
+    const backendSecret = this.configService.get('STELLAR_SECRET_KEY');
     if (!backendSecret) {
-      this.logger.warn('STELLAR_BACKEND_SECRET not set — Stellar operations will fail');
+      this.logger.warn('STELLAR_SECRET_KEY not set — Stellar operations will fail');
     } else {
       this.backendKeypair = Keypair.fromSecret(backendSecret);
       this.logger.log(
@@ -108,9 +113,6 @@ export class StellarService {
         studentAddress,
         resourceHash,
         courseId,
-        this.backendKeypair,
-        this.networkPassphrase,
-        this.rpcUrl,
       );
       this.logger.log(`Recorded contribution — Tx: ${txHash}`);
       return txHash;
@@ -151,12 +153,47 @@ export class StellarService {
    */
   async verifyContribution(resourceHash: string): Promise<boolean> {
     try {
-      const exists = await this.contributionContract.verify(resourceHash, this.rpcUrl);
+      const exists = await this.contributionContract.verify(resourceHash);
       return exists;
     } catch (error) {
       this.logger.error(`Failed to verify contribution: ${error.message}`);
       return false;
     }
+  }
+
+  /**
+   * Verify a resource by its database ID
+   * Returns hash, tx, on-chain status, and explorer link
+   */
+  async verifyResourceById(resourceId: string): Promise<{
+    resourceHash: string;
+    txHash: string;
+    onChain: boolean;
+    stellarVerifiedAt: Date;
+    explorerUrl: string;
+  }> {
+    const resource = await this.resourcesRepository.findOne({ where: { id: resourceId } });
+    if (!resource) {
+      return {
+        resourceHash: null,
+        txHash: null,
+        onChain: false,
+        stellarVerifiedAt: null,
+        explorerUrl: null,
+      };
+    }
+    const onChain = resource.resourceHash
+      ? await this.contributionContract.verify(resource.resourceHash)
+      : false;
+    return {
+      resourceHash: resource.resourceHash ?? null,
+      txHash: resource.stellarTxHash ?? null,
+      onChain,
+      stellarVerifiedAt: resource.stellarVerifiedAt ?? null,
+      explorerUrl: resource.stellarTxHash
+        ? `https://stellar.expert/explorer/testnet/tx/${resource.stellarTxHash}`
+        : null,
+    };
   }
 
   /**

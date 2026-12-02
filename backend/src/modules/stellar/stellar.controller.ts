@@ -3,6 +3,7 @@ import { StellarService } from './stellar.service';
 import { UsersService } from '../users/users.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { User } from '../users/entities/user.entity';
 
 @Controller('stellar')
@@ -86,6 +87,17 @@ export class StellarController {
       backendAddress: this.stellarService.getBackendAddress(),
       purpose: 'Contract calls and reputation minting',
     };
+  }
+
+  /**
+   * GET /stellar/verify/:resourceId
+   * Verify that a resource has been recorded on Stellar Testnet
+   * Public endpoint — no authentication required
+   */
+  @Get('verify/:resourceId')
+  @Public()
+  async verifyResource(@Param('resourceId') resourceId: string) {
+    return this.stellarService.verifyResourceById(resourceId);
   }
 
   /**

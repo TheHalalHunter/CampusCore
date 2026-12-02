@@ -72,6 +72,15 @@ export class Resource {
   @Column({ name: 'download_count', default: 0 })
   downloadCount: number;
 
+  @Column({ name: 'stellar_tx_hash', nullable: true })
+  stellarTxHash: string;
+
+  @Column({ name: 'resource_hash', nullable: true })
+  resourceHash: string;
+
+  @Column({ name: 'stellar_verified_at', type: 'timestamptz', nullable: true })
+  stellarVerifiedAt: Date;
+
   @Column({ name: 'version', default: 1 })
   version: number;
 
