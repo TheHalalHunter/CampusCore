@@ -97,47 +97,49 @@ export class ResourcesService {
       });
 
       // Anchor a fingerprint of the actual material on Stellar Testnet —
+      // only admins can trigger on-chain verification.
       // failure at any point must NEVER block the approval itself.
-      try {
-        const resourceHash = await computeResourceHash(
-          resource.fileUrl,
-          resource.id,
-          resource.courseId,
-        );
-        if (!resourceHash) {
-          this.logger.warn(
-            `Could not hash the material for resource ${resource.id} — skipping on-chain anchor`,
+      if (reviewer.role === UserRole.ADMIN) {
+        try {
+          const resourceHash = await computeResourceHash(
+            resource.fileUrl,
+            resource.id,
+            resource.courseId,
           );
-        } else {
-          // Persist the hash BEFORE submitting on-chain, so a later DB
-          // failure can never leave an on-chain anchor with no DB record.
-          resource.resourceHash = resourceHash;
-          try {
-            latest = await this.repo.save(resource);
-          } catch (dbError) {
-            this.logger.error(
-              `Failed to persist resource hash for ${resource.id} — skipping on-chain anchor`,
-              dbError?.stack,
-            );
-            throw dbError; // handled by the outer catch — approval continues
-          }
-
-          let txHash: string | null = null;
-          try {
-            txHash = await this.stellarService.recordContribution(
-              uploader?.stellarAddress ?? this.stellarService.getBackendAddress(),
-              resourceHash,
-              resource.courseId,
-            );
-          } catch (stellarError) {
+          if (!resourceHash) {
             this.logger.warn(
-              `Stellar record failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+              `Could not hash the material for resource ${resource.id} — skipping on-chain anchor`,
             );
-          }
+          } else {
+            // Persist the hash BEFORE submitting on-chain, so a later DB
+            // failure can never leave an on-chain anchor with no DB record.
+            resource.resourceHash = resourceHash;
+            try {
+              latest = await this.repo.save(resource);
+            } catch (dbError) {
+              this.logger.error(
+                `Failed to persist resource hash for ${resource.id} — skipping on-chain anchor`,
+                dbError?.stack,
+              );
+              throw dbError; // handled by the outer catch — approval continues
+            }
 
-          if (txHash) {
-            resource.stellarTxHash = txHash;
-            resource.stellarVerifiedAt = new Date();
+            let txHash: string | null = null;
+            try {
+              txHash = await this.stellarService.recordContribution(
+                uploader?.stellarAddress ?? this.stellarService.getBackendAddress(),
+                resourceHash,
+                resource.courseId,
+              );
+            } catch (stellarError) {
+              this.logger.warn(
+                `Stellar record failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+              );
+            }
+
+            if (txHash) {
+              resource.stellarTxHash = txHash;
+              resource.stellarVerifiedAt = new Date();
             try {
               latest = await this.repo.save(resource);
             } catch (dbError) {
@@ -155,6 +157,7 @@ export class ResourcesService {
           `Stellar anchoring skipped for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
         );
       }
+      } // end if (reviewer.role === UserRole.ADMIN)
 
       await this.gamification.awardPoints(
         resource.uploaderId,
