@@ -619,6 +619,7 @@ class _ResourceRow extends ConsumerWidget {
     final status   = resource['status']?.toString()   ?? 'approved';
     final course   = resource['course']?['code']?.toString() ?? '';
     final resourceId = resource['id']?.toString() ?? '';
+    final stellarTxHash = resource['stellarTxHash']?.toString();
 
     final iconData  = _iconFor(fileType);
     final iconColor = _colorFor(fileType);
@@ -651,6 +652,7 @@ class _ResourceRow extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 6,
+                  runSpacing: 4,
                   children: [
                     if (course.isNotEmpty)
                       _Tag(label: course, color: AppColors.primary),
@@ -658,6 +660,8 @@ class _ResourceRow extends ConsumerWidget {
                       _Tag(label: _typeLabel(resType), color: AppColors.cyan),
                     if (status == 'pending')
                       const _Tag(label: 'Under Review', color: AppColors.warning),
+                    if (stellarTxHash != null)
+                      _StellarBadge(txHash: stellarTxHash),
                   ],
                 ),
               ],
@@ -673,6 +677,13 @@ class _ResourceRow extends ConsumerWidget {
               onPressed: () => _saveToLibrary(context, ref, resourceId),
             ),
           if (fileUrl != null && fileUrl.isNotEmpty && status == 'approved') ...[
+            IconButton(
+              icon: const Icon(Icons.verified_outlined),
+              color: const Color(0xFF4F46E5),
+              iconSize: isMobile ? 18 : 22,
+              tooltip: 'Verify on Stellar',
+              onPressed: () => _verifyOnStellar(context, ref, resourceId),
+            ),
             IconButton(
               icon: const Icon(Icons.visibility_outlined),
               color: AppColors.success,
@@ -695,6 +706,58 @@ class _ResourceRow extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _verifyOnStellar(
+      BuildContext context, WidgetRef ref, String resourceId) async {
+    if (resourceId.isEmpty) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Dialog(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: Color(0xFF4F46E5)),
+              SizedBox(height: 16),
+              Text('Verifying on Stellar Testnet...',
+                  style: TextStyle(fontFamily: 'Nunito', fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
+    try {
+      final api = ref.read(apiClientProvider);
+      final resp = await api.get(ApiConstants.stellarVerify(resourceId));
+      final data = (resp.data['data'] ?? resp.data) as Map<String, dynamic>;
+      final txHash = data['txHash']?.toString();
+      if (context.mounted) {
+        Navigator.of(context).pop();
+        showDialog<void>(
+          context: context,
+          builder: (_) => _StellarVerifyDialog(
+            onChain: data['onChain'] == true,
+            contentHashMatches: data['contentHashMatches'] == true,
+            resourceHash: data['resourceHash']?.toString(),
+            txHash: txHash,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Verification failed. Please try again.',
+                style: TextStyle(fontFamily: 'Nunito')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _saveToLibrary(
@@ -723,6 +786,153 @@ class _ResourceRow extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+// ── Stellar badge ────────────────────────────────────────────────────────────
+class _StellarBadge extends StatelessWidget {
+  final String txHash;
+  const _StellarBadge({required this.txHash});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => launchUrl(
+          Uri.parse('https://stellar.expert/explorer/testnet/tx/$txHash'),
+          mode: LaunchMode.platformDefault),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF4F46E5), width: 0.8),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified, size: 12, color: Color(0xFF4F46E5)),
+            SizedBox(width: 4),
+            Text(
+              '⚡ Stellar Verified',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF4F46E5),
+                fontFamily: 'Nunito',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StellarVerifyDialog extends StatelessWidget {
+  final bool onChain;
+  final bool contentHashMatches;
+  final String? resourceHash;
+  final String? txHash;
+
+  const _StellarVerifyDialog({
+    required this.onChain,
+    required this.contentHashMatches,
+    this.resourceHash,
+    this.txHash,
+  });
+
+  String _truncate(String hash) =>
+      hash.length <= 18 ? hash : '${hash.substring(0, 10)}…${hash.substring(hash.length - 6)}';
+
+  @override
+  Widget build(BuildContext context) {
+    const stellarIndigo = Color(0xFF4F46E5);
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: const Text('Stellar Verification',
+          style: TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w700, fontSize: 18)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                onChain ? Icons.check_circle : Icons.cancel,
+                color: onChain ? AppColors.success : AppColors.error,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  onChain ? '✅ Verified on Stellar Testnet' : 'Not found on Stellar',
+                  style: const TextStyle(
+                      fontFamily: 'Nunito', fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+          if (onChain && resourceHash != null) ...[
+            const SizedBox(height: 16),
+            const Text('Resource hash',
+                style: TextStyle(fontFamily: 'Nunito', fontSize: 11, color: AppColors.textHint)),
+            const SizedBox(height: 2),
+            SelectableText(_truncate(resourceHash!),
+                style: const TextStyle(fontFamily: 'Nunito', fontSize: 12, color: AppColors.textPrimary)),
+          ],
+          if (onChain && txHash != null) ...[
+            const SizedBox(height: 12),
+            const Text('Transaction hash',
+                style: TextStyle(fontFamily: 'Nunito', fontSize: 11, color: AppColors.textHint)),
+            const SizedBox(height: 2),
+            GestureDetector(
+              onTap: () => launchUrl(
+                  Uri.parse('https://stellar.expert/explorer/testnet/tx/$txHash'),
+                  mode: LaunchMode.platformDefault),
+              child: Text(
+                _truncate(txHash!),
+                style: const TextStyle(
+                  fontFamily: 'Nunito',
+                  fontSize: 12,
+                  color: stellarIndigo,
+                  decoration: TextDecoration.underline,
+                  decorationColor: stellarIndigo,
+                ),
+              ),
+            ),
+          ],
+          if (onChain && contentHashMatches) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.success.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text('File integrity confirmed — the content matches the anchored hash.',
+                  style: TextStyle(fontFamily: 'Nunito', fontSize: 11, color: AppColors.success)),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+        if (onChain && txHash != null)
+          ElevatedButton.icon(
+            onPressed: () => launchUrl(
+                Uri.parse('https://stellar.expert/explorer/testnet/tx/$txHash'),
+                mode: LaunchMode.platformDefault),
+            icon: const Icon(Icons.open_in_new, size: 14),
+            label: const Text('View on stellar.expert',
+                style: TextStyle(fontFamily: 'Nunito')),
+            style: ElevatedButton.styleFrom(backgroundColor: stellarIndigo),
+          ),
+      ],
+    );
   }
 }
 

@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/supabase_storage.dart';
 import '../../../app/theme/admin_theme.dart';
 import '../../../core/providers/admin_departments_provider.dart';
@@ -81,6 +82,7 @@ class AllResource {
   final String? courseId;
   final String? departmentId;
   final String status;
+  final String? stellarTxHash;
 
   const AllResource({
     required this.id,
@@ -94,6 +96,7 @@ class AllResource {
     this.courseId,
     this.departmentId,
     required this.status,
+    this.stellarTxHash,
   });
 
   factory AllResource.fromJson(Map<String, dynamic> json) => AllResource(
@@ -115,6 +118,8 @@ class AllResource {
         departmentId:
             json['departmentId'] as String? ?? json['department_id'] as String?,
         status: json['status'] as String? ?? 'pending',
+        stellarTxHash:
+            json['stellarTxHash'] as String? ?? json['stellar_tx_hash'] as String?,
       );
 
   String get typeLabel {
@@ -1248,6 +1253,11 @@ class _AllResourceCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
+            // Stellar verification badge
+            if (resource.stellarTxHash != null) ...[
+              _StellarBadge(txHash: resource.stellarTxHash!),
+              const SizedBox(width: 12),
+            ],
             // Status badge
             Container(
               padding:
@@ -1285,6 +1295,44 @@ class _AllResourceCard extends StatelessWidget {
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+class _StellarBadge extends StatelessWidget {
+  final String txHash;
+  const _StellarBadge({required this.txHash});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => launchUrl(
+          Uri.parse('https://stellar.expert/explorer/testnet/tx/$txHash'),
+          mode: LaunchMode.platformDefault),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF4F46E5), width: 0.8),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified, size: 12, color: Color(0xFF4F46E5)),
+            SizedBox(width: 4),
+            Text(
+              '⚡ Stellar Verified',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF4F46E5),
+                fontFamily: 'Nunito',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _MiniStat extends StatelessWidget {
   final String label;

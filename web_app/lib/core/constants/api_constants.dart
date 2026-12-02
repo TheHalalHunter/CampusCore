@@ -77,6 +77,9 @@ class ApiConstants {
   static String joinStudyGroup(String id) => '/study-groups/$id/join';
   static String leaveStudyGroup(String id) => '/study-groups/$id/leave';
 
+  // Stellar
+  static String stellarVerify(String resourceId) => '/stellar/verify/$resourceId';
+
   // Search
   static const String search = '/search';
 }
