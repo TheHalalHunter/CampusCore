@@ -16,7 +16,7 @@ These are every service account the platform depends on. **Passwords are not sto
 | **Brevo** | campuscore8@gmail.com | https://app.brevo.com | brevo.com → Forgot password |
 | **Groq** | (check with the outgoing developer) | https://console.groq.com | console.groq.com → Forgot password |
 | **GitHub** | https://github.com/TheHalalHunter/CampusCore | https://github.com | github.com → Forgot password |
-| **Telegram Bot** | Token: `9158253730:AAGJb_Z-jClbECXdJ-Jjl2wD_vsOXHQKz0M`, Chat ID: `5732546891` | https://t.me/BotFather | Re-create token via `/token` command in BotFather |
+| **Telegram Bot** | Token and Chat ID stored in Render environment variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | https://t.me/BotFather | Re-create token via `/token` command in BotFather — update `TELEGRAM_BOT_TOKEN` on Render |
 | **UptimeRobot** | (check with the outgoing developer) | https://uptimerobot.com | uptimerobot.com → Forgot password |
 
 > **Security note:** Keep the Telegram bot token and chat ID private. Do not commit them to source code — they belong only in environment variables or a password manager.
@@ -54,8 +54,8 @@ These must be set in **Render Dashboard → your backend service → Environment
 | `STELLAR_REPUTATION_CONTRACT_ID` | From the deployed Soroban contract |
 | `STELLAR_BADGE_CONTRACT_ID` | From the deployed Soroban contract |
 | `STELLAR_CONTRIBUTION_CONTRACT_ID` | From the deployed Soroban contract |
-| `TELEGRAM_BOT_TOKEN` | `9158253730:AAGJb_Z-jClbECXdJ-Jjl2wD_vsOXHQKz0M` |
-| `TELEGRAM_CHAT_ID` | `5732546891` |
+| `TELEGRAM_BOT_TOKEN` | Stored in Render env — get from BotFather or copy from existing Render service |
+| `TELEGRAM_CHAT_ID` | Stored in Render env — your Telegram user/chat ID |
 | `THROTTLE_TTL` | `60` |
 | `THROTTLE_LIMIT` | `100` |
 
@@ -218,7 +218,7 @@ firebase deploy --only hosting:campuscore-admin
 
 - **UptimeRobot** monitors `https://campuscore-bfrq.onrender.com/api/v1`, `https://campuscore-5658f.web.app`, and `https://campuscore-admin.web.app`. Downtime alerts go to the registered email address. Configure at https://uptimerobot.com.
 - **UptimeRobot keep-alive**: A monitor pings the backend every 5 minutes to prevent Render free-tier sleep.
-- **Telegram Bot** (token `9158253730:AAGJb_Z-jClbECXdJ-Jjl2wD_vsOXHQKz0M`, chat `5732546891`): The backend's `AllExceptionsFilter` sends alerts via this bot when it detects attack patterns — mass requests, brute-force attempts, or suspicious activity.
+- **Telegram Bot** (token and chat ID stored in Render environment as `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`): The backend fires alerts when it detects attack patterns — mass requests, brute-force attempts, or suspicious activity.
 - **Render metrics**: CPU and memory graphs are available in the Render dashboard for the backend service under the **Metrics** tab.
 - **Supabase metrics**: Database size and query performance are visible in Supabase Dashboard → your project → **Reports**.
 

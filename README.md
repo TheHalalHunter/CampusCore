@@ -371,6 +371,57 @@ psql "postgresql://postgres:<password>@<host>:5432/postgres" < database/schema.s
 
 ---
 
+## Stellar Integration
+
+CampusCore uses the Stellar blockchain to verify the authenticity and integrity of approved academic resources.
+
+### How it works
+1. When an admin or moderator approves a resource, the backend fetches the file bytes and computes a **SHA-256 hash** (digital fingerprint)
+2. The hash is submitted to **Stellar Testnet** via a `manageData` transaction signed by the CampusCore backend keypair
+3. The resulting **transaction hash** is stored against the resource in the database
+4. Students see a **⚡ Stellar Verified** badge on approved resources
+5. Tapping the badge opens [stellar.expert](https://stellar.expert/explorer/testnet) showing the real on-chain transaction
+
+### What is stored on-chain
+- SHA-256 hash of the resource file bytes (the digital fingerprint)
+- Course ID (UUID — not a student identifier)
+- Memo containing the truncated hash for quick lookup
+- **NO** student names, emails, matric numbers, or any PII
+
+### Verification endpoint
+```
+GET /stellar/verify/:resourceId
+```
+Returns:
+```json
+{
+  "resourceHash": "abc123...",
+  "txHash": "def456...",
+  "onChain": true,
+  "stellarVerifiedAt": "2024-01-15T10:30:00Z",
+  "explorerUrl": "https://stellar.expert/explorer/testnet/tx/def456..."
+}
+```
+
+### Required environment variables
+| Variable | Description |
+|---|---|
+| `STELLAR_SECRET_KEY` | Backend Stellar keypair secret (funded Testnet account) |
+| `STELLAR_PUBLIC_KEY` | Corresponding public key |
+| `STELLAR_HORIZON_URL` | `https://horizon-testnet.stellar.org` |
+| `STELLAR_NETWORK` | `testnet` |
+
+### Generate a new keypair
+```bash
+npx ts-node backend/scripts/generate-stellar-keypair.ts
+# Fund at: https://friendbot.stellar.org?addr=<PUBLIC_KEY>
+```
+
+### Failure handling
+If the Stellar network is unreachable, **resource approval still succeeds**. The `stellar_tx_hash` column remains NULL and no badge is shown. The integration is fail-open by design.
+
+---
+
 ## Known Issues & Future Work
 
 - **Custom domain**: Currently on `campuscore-5658f.web.app`. Purchase a domain and configure Firebase Hosting + a Render custom domain.
