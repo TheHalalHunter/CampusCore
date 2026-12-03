@@ -215,6 +215,7 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
   Future<void> _submitAnswer(BuildContext context) async {
     final text = _answerCtrl.text.trim();
     if (text.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _submitting = true);
     final success = await ref.read(postAnswerProvider.notifier).post(
           questionId: widget.questionId,
@@ -224,7 +225,7 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
     if (success) {
       _answerCtrl.clear();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(
             content: Text('Answer posted!'),
             backgroundColor: AppColors.success,
@@ -233,7 +234,7 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(
             content: Text('Could not post answer. Try again.'),
             backgroundColor: AppColors.error,
@@ -299,11 +300,12 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
                 minimumSize: const Size(80, 40)),
             onPressed: () async {
               Navigator.pop(context);
+              final messenger = ScaffoldMessenger.of(context);
               try {
                 final api = ref.read(apiClientProvider);
                 await api.post(ApiConstants.flagQuestion(widget.questionId));
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  messenger.showSnackBar(const SnackBar(
                     content: Text('Question flagged for review.'),
                     backgroundColor: AppColors.warning,
                   ));

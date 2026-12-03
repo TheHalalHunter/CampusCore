@@ -189,8 +189,8 @@ class _IntegrityPolicyScreenState extends ConsumerState<IntegrityPolicyScreen> {
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
             decoration: const BoxDecoration(
               color: AppColors.surface,
-              border: const Border(
-                  top: const BorderSide(color: AppColors.border, width: 0.8)),
+              border: Border(
+                  top: BorderSide(color: AppColors.border, width: 0.8)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -198,10 +198,10 @@ class _IntegrityPolicyScreenState extends ConsumerState<IntegrityPolicyScreen> {
                 if (!_scrolledToBottom)
                   const Padding(
                     padding: EdgeInsets.only(bottom: 12),
-                    child: const Text(
+                    child: Text(
                       'Read the full policy to enable the accept button.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textHint, fontSize: 13),
                     ),
                   ),

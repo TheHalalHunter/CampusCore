@@ -230,6 +230,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _pickAndUploadAvatar(
       BuildContext context, WidgetRef ref, String userId) async {
+    final messenger = ScaffoldMessenger.of(context);
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['jpg', 'jpeg', 'png'],
@@ -238,8 +239,6 @@ class ProfileScreen extends ConsumerWidget {
     if (result == null || result.files.isEmpty) return;
     final file = result.files.first;
     if (file.bytes == null) return;
-
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final ext = file.extension ?? 'jpg';
       final path =

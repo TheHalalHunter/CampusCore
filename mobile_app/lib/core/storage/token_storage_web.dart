@@ -1,5 +1,5 @@
 // Web implementation — uses localStorage via dart:html
-// ignore: avoid_web_libraries_in_flutter
+// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:html' as html;
 
 void webSet(String key, String value) {

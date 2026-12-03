@@ -1213,8 +1213,8 @@ class _AllResourceCardState extends State<_AllResourceCard> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             Icon(Icons.electric_bolt, color: Color(0xFF4F46E5), size: 22),
             SizedBox(width: 8),
             Text(
@@ -1389,9 +1389,9 @@ class _AllResourceCardState extends State<_AllResourceCard> {
                     border: Border.all(
                         color: const Color(0xFFF59E0B), width: 1),
                   ),
-                  child: Row(
+                  child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       Icon(Icons.warning_amber_rounded,
                           color: Color(0xFFF59E0B), size: 20),
                       SizedBox(width: 10),

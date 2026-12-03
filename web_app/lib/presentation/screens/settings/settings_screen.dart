@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
 
                 // ── Social Media section ──────────────────────────────────
-                _SectionCard(
+                const _SectionCard(
                   title: 'Follow Us',
                   icon: Icons.share_outlined,
                   children: [
@@ -84,24 +84,24 @@ class SettingsScreen extends ConsumerWidget {
                       icon: Icons.facebook_outlined,
                       title: 'Facebook',
                       subtitle: 'Coming soon',
-                      trailing: const Icon(Icons.launch, size: 16),
-                      onTap: null, // Enable when ready: () => _launchUrl('https://facebook.com/campuscore')
+                      trailing: Icon(Icons.launch, size: 16),
+                      onTap: null,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingsTile(
                       icon: Icons.send_outlined,
                       title: 'Twitter / X',
                       subtitle: 'Coming soon',
-                      trailing: const Icon(Icons.launch, size: 16),
-                      onTap: null, // Enable when ready: () => _launchUrl('https://twitter.com/campuscore')
+                      trailing: Icon(Icons.launch, size: 16),
+                      onTap: null,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingsTile(
                       icon: Icons.photo_camera_outlined,
                       title: 'Instagram',
                       subtitle: 'Coming soon',
-                      trailing: const Icon(Icons.launch, size: 16),
-                      onTap: null, // Enable when ready: () => _launchUrl('https://instagram.com/campuscore')
+                      trailing: Icon(Icons.launch, size: 16),
+                      onTap: null,
                     ),
                   ],
                 ),

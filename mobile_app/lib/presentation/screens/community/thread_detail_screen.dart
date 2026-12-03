@@ -127,8 +127,8 @@ class _ThreadDetailScreenState extends ConsumerState<ThreadDetailScreen> {
                     16, 8, 16, MediaQuery.of(context).viewInsets.bottom + 12),
                 decoration: const BoxDecoration(
                   color: AppColors.surface,
-                  border: const Border(
-                      top: const BorderSide(
+                  border: Border(
+                      top: BorderSide(
                           color: AppColors.border, width: 0.8)),
                 ),
                 child: Row(

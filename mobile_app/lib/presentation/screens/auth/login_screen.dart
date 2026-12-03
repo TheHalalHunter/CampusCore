@@ -251,8 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'Sign in to continue learning',
-                  style:
-                      const TextStyle(color: AppColors.grey600, fontSize: 16),
+                  style: TextStyle(color: AppColors.grey600, fontSize: 16),
                 ),
                 const SizedBox(height: 36),
 
@@ -289,8 +288,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Password is required';
-                    if (v.length < 6)
+                    if (v.length < 6) {
                       return 'Password must be at least 6 characters';
+                    }
                     return null;
                   },
                 ),

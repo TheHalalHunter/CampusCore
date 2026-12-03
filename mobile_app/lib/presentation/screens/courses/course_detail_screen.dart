@@ -459,11 +459,12 @@ class _ResourceCard extends ConsumerWidget {
   }
 
   Future<void> _download(BuildContext context, ResourceModel resource) async {
+    final messenger = ScaffoldMessenger.of(context);
     final uri = Uri.tryParse(resource.fileUrl);
     if (uri != null && await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(content: Text('Could not open file.')),
       );
     }

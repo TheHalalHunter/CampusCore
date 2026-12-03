@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_const_constructors
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -305,7 +306,8 @@ class _StellarBadge extends StatelessWidget {
             'https://stellar.expert/explorer/testnet/tx/$txHash');
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       },
-      child: Container(
+      child:
+          Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: const Color(0xFF4F46E5),
