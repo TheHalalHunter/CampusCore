@@ -120,8 +120,8 @@ class DepartmentsScreen extends ConsumerWidget {
                           Text(dept.name,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w700, fontSize: 15)),
-                          if (dept.university != null)
-                            Text(dept.university!,
+                          if (dept.universityName != null)
+                            Text(dept.universityName!,
                                 style: const TextStyle(
                                     color: AdminColors.grey600, fontSize: 12)),
                         ],

@@ -42,6 +42,8 @@ class ApiConstants {
   static String downvoteAnswer(String id) => '/community/answers/$id/downvote';
   static String flagQuestion(String id) => '/community/flag/question/$id';
   static String flagAnswer(String id) => '/community/flag/answer/$id';
+  static String deleteQuestion(String id) => '/community/questions/$id';
+  static String deleteAnswer(String id) => '/community/answers/$id';
 
   // AI
   static const String aiExplain = '/ai/explain';

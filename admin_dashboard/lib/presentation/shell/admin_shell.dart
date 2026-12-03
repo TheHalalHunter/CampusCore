@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/router/admin_router.dart';
 import '../../app/theme/admin_theme.dart';
+import '../../core/providers/admin_auth_provider.dart';
 import '../../core/utils/responsive.dart';
 
 class AdminShell extends StatefulWidget {
@@ -156,7 +158,10 @@ class _AdminSidebar extends StatelessWidget {
                     const Icon(Icons.logout, color: Colors.white54, size: 20),
                 title: const Text('Sign Out',
                     style: TextStyle(color: Colors.white54, fontSize: 14)),
-                onTap: () => context.go(AdminRoutes.login),
+                onTap: () async {
+                  final container = ProviderScope.containerOf(context);
+                  await container.read(adminAuthProvider.notifier).signOut();
+                },
               ),
               const SizedBox(height: 12),
             ],
@@ -257,7 +262,10 @@ class _AdminSidebar extends StatelessWidget {
                     ? const Text('Sign Out',
                         style: TextStyle(color: Colors.white54, fontSize: 14))
                     : null,
-                onTap: () => context.go(AdminRoutes.login),
+                onTap: () async {
+                  final container = ProviderScope.containerOf(context);
+                  await container.read(adminAuthProvider.notifier).signOut();
+                },
                 contentPadding:
                     EdgeInsets.symmetric(horizontal: expanded ? 12 : 0),
               ),

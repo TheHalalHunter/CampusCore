@@ -12,6 +12,8 @@ class ResourceModel {
   final String? academicYear;
   final bool isOfficial;
   final int downloadCount;
+  final String? stellarTxHash;
+  final String? resourceHash;
 
   const ResourceModel({
     required this.id,
@@ -27,6 +29,8 @@ class ResourceModel {
     this.academicYear,
     required this.isOfficial,
     required this.downloadCount,
+    this.stellarTxHash,
+    this.resourceHash,
   });
 
   factory ResourceModel.fromJson(Map<String, dynamic> json) {
@@ -45,6 +49,8 @@ class ResourceModel {
       isOfficial: json['isOfficial'] as bool? ?? json['is_official'] as bool? ?? false,
       downloadCount: (json['downloadCount'] as num?)?.toInt() ??
           (json['download_count'] as num?)?.toInt() ?? 0,
+      stellarTxHash: json['stellarTxHash'] as String? ?? json['stellar_tx_hash'] as String?,
+      resourceHash: json['resourceHash'] as String? ?? json['resource_hash'] as String?,
     );
   }
 

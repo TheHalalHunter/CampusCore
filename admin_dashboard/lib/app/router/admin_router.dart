@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,19 +18,34 @@ import '../../presentation/screens/universities/universities_screen.dart';
 import '../../presentation/screens/analytics/analytics_screen.dart';
 import '../../presentation/shell/admin_shell.dart';
 
-final adminRouterProvider = Provider<GoRouter>((ref) {
-  // Only watch isAuthenticated — ignore isLoading/error changes so the
-  // router does not rebuild (and remount the login screen) mid-sign-in.
-  final isAuthenticated = ref.watch(
-    adminAuthProvider.select((s) => s.isAuthenticated),
-  );
+/// A [ChangeNotifier] that bridges Riverpod auth state to GoRouter's
+/// refreshListenable, so the router re-evaluates its redirect on every
+/// auth change without being recreated from scratch.
+class _AuthNotifierBridge extends ChangeNotifier {
+  _AuthNotifierBridge(this._ref) {
+    _ref.listen<bool>(
+      adminAuthProvider.select((s) => s.isAuthenticated),
+      (_, __) => notifyListeners(),
+    );
+  }
 
-  return GoRouter(
+  final Ref _ref;
+
+  bool get isAuthenticated =>
+      _ref.read(adminAuthProvider).isAuthenticated;
+}
+
+final adminRouterProvider = Provider<GoRouter>((ref) {
+  final bridge = _AuthNotifierBridge(ref);
+
+  final router = GoRouter(
     initialLocation: AdminRoutes.login,
+    refreshListenable: bridge,
     redirect: (context, state) {
+      final authed = bridge.isAuthenticated;
       final isLoginRoute = state.matchedLocation == AdminRoutes.login;
-      if (!isAuthenticated && !isLoginRoute) return AdminRoutes.login;
-      if (isAuthenticated && isLoginRoute) return AdminRoutes.dashboard;
+      if (!authed && !isLoginRoute) return AdminRoutes.login;
+      if (authed && isLoginRoute) return AdminRoutes.dashboard;
       return null;
     },
     routes: [
@@ -44,7 +60,8 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
               path: AdminRoutes.dashboard,
               builder: (_, __) => const DashboardScreen()),
           GoRoute(
-              path: AdminRoutes.users, builder: (_, __) => const UsersScreen()),
+              path: AdminRoutes.users,
+              builder: (_, __) => const UsersScreen()),
           GoRoute(
               path: AdminRoutes.moderation,
               builder: (_, __) => const ModerationScreen()),
@@ -79,20 +96,23 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  ref.onDispose(bridge.dispose);
+  return router;
 });
 
 class AdminRoutes {
-  static const String login = '/';
-  static const String dashboard = '/dashboard';
-  static const String users = '/users';
+  static const String login      = '/';
+  static const String dashboard  = '/dashboard';
+  static const String users      = '/users';
   static const String moderation = '/moderation';
   static const String departments = '/departments';
-  static const String reports = '/reports';
-  static const String settings = '/settings';
-  static const String examLock = '/exam-lock';
-  static const String courses = '/courses';
+  static const String reports    = '/reports';
+  static const String settings   = '/settings';
+  static const String examLock   = '/exam-lock';
+  static const String courses    = '/courses';
   static const String gamification = '/gamification';
-  static const String community = '/community';
+  static const String community  = '/community';
   static const String universities = '/universities';
-  static const String analytics = '/analytics';
+  static const String analytics  = '/analytics';
 }

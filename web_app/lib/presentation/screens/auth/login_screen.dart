@@ -16,12 +16,12 @@ final departmentsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   try {
     final api  = ref.read(apiClientProvider);
-    final resp = await api.get(ApiConstants.departments);
+    final resp = await api.get('${ApiConstants.departments}?universityName=LAUTECH');
     final data = resp.data['data'];
     if (data is List) return data.cast<Map<String, dynamic>>();
   } catch (_) {}
   return [
-    {'id': 'fisheries-lautech', 'name': 'Fisheries & Aquaculture — LAUTECH'},
+    {'id': 'fisheries-lautech', 'name': 'Fisheries & Aquaculture'},
   ];
 });
 
@@ -41,17 +41,15 @@ final universitiesProvider =
 
 final departmentsByUniversityProvider =
     FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, universityId) async {
+  // All departments are LAUTECH — ignore universityId, filter by name
   try {
     final api = ref.read(apiClientProvider);
-    final path = universityId != null
-        ? '${ApiConstants.departments}?universityId=$universityId'
-        : ApiConstants.departments;
-    final resp = await api.get(path);
+    final resp = await api.get('${ApiConstants.departments}?universityName=LAUTECH');
     final data = resp.data['data'];
     if (data is List) return data.cast<Map<String, dynamic>>();
   } catch (_) {}
   return [
-    {'id': 'fisheries-lautech', 'name': 'Fisheries & Aquaculture — LAUTECH'},
+    {'id': 'fisheries-lautech', 'name': 'Fisheries & Aquaculture'},
   ];
 });
 
