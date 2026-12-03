@@ -337,7 +337,16 @@ class _AppShellState extends ConsumerState<AppShell> {
                             ]),
                           ),
                         ),
-                        // Notification bell — right side
+                        // Chevron right after text
+                        IconButton(
+                          icon: const Icon(Icons.chevron_left,
+                              color: AppColors.textOnDarkSub, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          onPressed: () => setState(() => _sidebarExpanded = false),
+                        ),
+                        const Spacer(),
+                        // Notification bell — far right
                         _NotifBadge(
                           child: IconButton(
                             icon: const Icon(Icons.notifications_outlined,
@@ -348,29 +357,25 @@ class _AppShellState extends ConsumerState<AppShell> {
                             onPressed: () => context.go('/notifications'),
                           ),
                         ),
-                        // Search icon — right side
+                        // Search icon — far right
                         IconButton(
-                          icon: const Icon(Icons.search, color: AppColors.textOnDarkSub, size: 20),
+                          icon: const Icon(Icons.search,
+                              color: AppColors.textOnDarkSub, size: 20),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           tooltip: 'Search',
                           onPressed: () => context.go('/search'),
                         ),
-                      ],
-                      // Collapse/expand toggle — always on far right
-                      IconButton(
-                        icon: Icon(
-                          _sidebarExpanded
-                              ? Icons.chevron_left
-                              : Icons.chevron_right,
-                          color: AppColors.textOnDarkSub,
-                          size: 20,
+                      ] else ...[
+                        // When collapsed show expand chevron only
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right,
+                              color: AppColors.textOnDarkSub, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          onPressed: () => setState(() => _sidebarExpanded = true),
                         ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                        onPressed: () =>
-                            setState(() => _sidebarExpanded = !_sidebarExpanded),
-                      ),
+                      ],
                     ],
                   ),
                 ),
