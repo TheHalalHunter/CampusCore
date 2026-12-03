@@ -127,4 +127,15 @@ export class ResourcesController {
       .catch(() => {});
     return result;
   }
+
+  @Post(':id/stellar-verify')
+  @Roles(UserRole.ADMIN)
+  @UseGuards(RolesGuard)
+  @ApiOperation({ summary: 'Trigger Stellar verification for an approved resource (admin only)' })
+  async stellarVerify(
+    @Param('id') id: string,
+    @CurrentUser() user: User,
+  ) {
+    return this.service.stellarVerify(id, user);
+  }
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Resource, ResourceStatus } from './entities/resource.entity';
@@ -228,5 +228,54 @@ export class ResourcesService {
     if (data.description !== undefined) resource.description = data.description;
     if (data.academicYear !== undefined) resource.academicYear = data.academicYear;
     return this.repo.save(resource);
+  }
+
+  /** Admin-only: anchor an approved resource on Stellar (idempotent) */
+  async stellarVerify(id: string, adminUser: User): Promise<Resource> {
+    if (adminUser.role !== UserRole.ADMIN) {
+      throw new ForbiddenException('Only admins can trigger Stellar verification');
+    }
+    const resource = await this.findOne(id);
+    if (resource.status !== ResourceStatus.APPROVED) {
+      throw new BadRequestException('Only approved resources can be verified on Stellar');
+    }
+    // Idempotent — already anchored
+    if (resource.stellarTxHash) {
+      return resource;
+    }
+
+    const resourceHash = await computeResourceHash(resource.fileUrl, resource.id, resource.courseId);
+    if (!resourceHash) {
+      this.logger.warn(
+        `Could not hash material for resource ${resource.id} — skipping on-chain anchor`,
+      );
+      return resource;
+    }
+
+    // Persist hash before the on-chain call
+    resource.resourceHash = resourceHash;
+    let latest = await this.repo.save(resource);
+
+    let txHash: string | null = null;
+    try {
+      txHash = await this.stellarService.recordContribution(
+        this.stellarService.getBackendAddress(),
+        resourceHash,
+        resource.courseId,
+      );
+    } catch (stellarError) {
+      this.logger.warn(
+        `Stellar verification failed for resource ${resource.id}: ${stellarError?.message ?? stellarError}`,
+      );
+      return latest;
+    }
+
+    if (txHash) {
+      resource.stellarTxHash = txHash;
+      resource.stellarVerifiedAt = new Date();
+      latest = await this.repo.save(resource);
+    }
+
+    return latest;
   }
 }

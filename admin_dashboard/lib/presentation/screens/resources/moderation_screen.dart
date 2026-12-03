@@ -446,6 +446,7 @@ class _AllResourcesTab extends ConsumerWidget {
           itemCount: resources.length,
           itemBuilder: (_, i) => _AllResourceCard(
             resource: resources[i],
+            onStellarVerified: () { ref.invalidate(allResourcesProvider); },
             onEdit: () {
               showDialog<void>(
                 context: context,
@@ -1179,14 +1180,47 @@ class _PendingCard extends StatelessWidget {
 
 // ─── All Resource Card ────────────────────────────────────────────────────────
 
-class _AllResourceCard extends StatelessWidget {
+class _AllResourceCard extends StatefulWidget {
   final AllResource resource;
   final VoidCallback onEdit;
+  final VoidCallback onStellarVerified;
 
-  const _AllResourceCard({required this.resource, required this.onEdit});
+  const _AllResourceCard({
+    required this.resource,
+    required this.onEdit,
+    required this.onStellarVerified,
+  });
+
+  @override
+  State<_AllResourceCard> createState() => _AllResourceCardState();
+}
+
+class _AllResourceCardState extends State<_AllResourceCard> {
+  bool _verifying = false;
+
+  Future<void> _stellarVerify(VoidCallback onDone) async {
+    setState(() => _verifying = true);
+    try {
+      await adminApi.post('/resources/${widget.resource.id}/stellar-verify');
+      onDone();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Resource verified on Stellar ✅'),
+        backgroundColor: AdminColors.success,
+      ));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Stellar verification failed. Try again.'),
+        backgroundColor: AdminColors.error,
+      ));
+    } finally {
+      if (mounted) setState(() => _verifying = false);
+    }
+  }
 
   Color _statusColor() {
-    switch (resource.status) {
+    switch (widget.resource.status) {
       case 'approved':
         return AdminColors.success;
       case 'rejected':
@@ -1197,7 +1231,7 @@ class _AllResourceCard extends StatelessWidget {
   }
 
   String _statusLabel() {
-    switch (resource.status) {
+    switch (widget.resource.status) {
       case 'approved':
         return 'Approved';
       case 'rejected':
@@ -1222,7 +1256,7 @@ class _AllResourceCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(resource.title,
+                  Text(widget.resource.title,
                       style: const TextStyle(
                           fontFamily: 'Nunito',
                           fontWeight: FontWeight.w700,
@@ -1231,17 +1265,17 @@ class _AllResourceCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        resource.typeLabel,
+                        widget.resource.typeLabel,
                         style: const TextStyle(
                             fontFamily: 'Nunito',
                             color: AdminColors.grey600,
                             fontSize: 12),
                       ),
-                      if (resource.academicYear != null) ...[
+                      if (widget.resource.academicYear != null) ...[
                         const Text(' • ',
                             style: TextStyle(
                                 color: AdminColors.grey600, fontSize: 12)),
-                        Text(resource.academicYear!,
+                        Text(widget.resource.academicYear!,
                             style: const TextStyle(
                                 fontFamily: 'Nunito',
                                 color: AdminColors.grey600,
@@ -1253,9 +1287,27 @@ class _AllResourceCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            // Stellar verification badge
-            if (resource.stellarTxHash != null) ...[
-              _StellarBadge(txHash: resource.stellarTxHash!),
+            // Stellar verification badge or verify button
+            if (widget.resource.stellarTxHash != null) ...[
+              _StellarBadge(txHash: widget.resource.stellarTxHash!),
+              const SizedBox(width: 12),
+            ] else if (widget.resource.status == 'approved') ...[
+              _verifying
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : OutlinedButton.icon(
+                      onPressed: () =>
+                          _stellarVerify(widget.onStellarVerified),
+                      icon: const Icon(Icons.electric_bolt, size: 16),
+                      label: const Text('⚡ Verify on Stellar'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF4F46E5),
+                        side: const BorderSide(color: Color(0xFF4F46E5)),
+                      ),
+                    ),
               const SizedBox(width: 12),
             ],
             // Status badge
@@ -1279,7 +1331,7 @@ class _AllResourceCard extends StatelessWidget {
             const SizedBox(width: 12),
             // Edit button
             OutlinedButton.icon(
-              onPressed: onEdit,
+              onPressed: widget.onEdit,
               icon: const Icon(Icons.edit_outlined,
                   size: 16, color: AdminColors.primary),
               label: const Text('Edit',
