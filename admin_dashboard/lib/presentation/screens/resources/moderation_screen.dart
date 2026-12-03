@@ -1205,17 +1205,253 @@ class _AllResourceCardState extends State<_AllResourceCard> {
       onDone();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Resource verified on Stellar ✅'),
+        content: Text('✅ Resource verified on Stellar'),
         backgroundColor: AdminColors.success,
       ));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Stellar verification failed. Try again.'),
+        content: Text('❌ Stellar verification failed. Try again.'),
         backgroundColor: AdminColors.error,
       ));
     } finally {
       if (mounted) setState(() => _verifying = false);
+    }
+  }
+
+  Future<void> _showStellarVerifyDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: const [
+            Icon(Icons.electric_bolt, color: Color(0xFF4F46E5), size: 22),
+            SizedBox(width: 8),
+            Text(
+              'Verify Resource on Stellar',
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title row
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(
+                        width: 110,
+                        child: Text(
+                          'Title',
+                          style: TextStyle(
+                            color: AdminColors.grey600,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.resource.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Type row
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(
+                        width: 110,
+                        child: Text(
+                          'Type',
+                          style: TextStyle(
+                            color: AdminColors.grey600,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.resource.typeLabel,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Academic Year row
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(
+                        width: 110,
+                        child: Text(
+                          'Academic Year',
+                          style: TextStyle(
+                            color: AdminColors.grey600,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.resource.academicYear ?? '—',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Status row
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(
+                        width: 110,
+                        child: Text(
+                          'Status',
+                          style: TextStyle(
+                            color: AdminColors.grey600,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.resource.status.isNotEmpty
+                              ? '${widget.resource.status[0].toUpperCase()}${widget.resource.status.substring(1)}'
+                              : widget.resource.status,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Preview button
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    final uri = Uri.tryParse(widget.resource.fileUrl);
+                    if (uri != null) {
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    }
+                  },
+                  icon: const Icon(Icons.visibility_outlined, size: 16),
+                  label: const Text(
+                    'Preview Document',
+                    style: TextStyle(fontFamily: 'Nunito'),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AdminColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Warning box
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                        color: const Color(0xFFF59E0B), width: 1),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Icon(Icons.warning_amber_rounded,
+                          color: Color(0xFFF59E0B), size: 20),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'This action is permanent. Once verified, the resource hash will be recorded on the Stellar blockchain and cannot be removed.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontFamily: 'Nunito',
+                            color: Color(0xFF92400E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontFamily: 'Nunito'),
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(ctx, true),
+            icon: const Icon(Icons.electric_bolt, size: 16),
+            label: const Text(
+              '⚡ Verify on Stellar',
+              style: TextStyle(fontFamily: 'Nunito'),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF4F46E5),
+              foregroundColor: Colors.white,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      _stellarVerify(widget.onStellarVerified);
     }
   }
 
@@ -1299,8 +1535,7 @@ class _AllResourceCardState extends State<_AllResourceCard> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : OutlinedButton.icon(
-                      onPressed: () =>
-                          _stellarVerify(widget.onStellarVerified),
+                      onPressed: () => _showStellarVerifyDialog(),
                       icon: const Icon(Icons.electric_bolt, size: 16),
                       label: const Text('⚡ Verify on Stellar'),
                       style: OutlinedButton.styleFrom(
