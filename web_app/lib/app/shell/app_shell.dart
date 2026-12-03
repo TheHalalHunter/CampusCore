@@ -338,19 +338,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                           ),
                         ),
                       ],
-                      IconButton(
-                        icon: Icon(
-                          _sidebarExpanded
-                              ? Icons.chevron_left
-                              : Icons.chevron_right,
-                          color: AppColors.textOnDarkSub,
-                          size: 20,
-                        ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                        onPressed: () =>
-                            setState(() => _sidebarExpanded = !_sidebarExpanded),
-                      ),
                       // Notification bell in sidebar header
                       if (_sidebarExpanded)
                         _NotifBadge(
@@ -371,6 +358,20 @@ class _AppShellState extends ConsumerState<AppShell> {
                           tooltip: 'Search',
                           onPressed: () => context.go('/search'),
                         ),
+                      // Collapse/expand toggle — always visible on the far right
+                      IconButton(
+                        icon: Icon(
+                          _sidebarExpanded
+                              ? Icons.chevron_left
+                              : Icons.chevron_right,
+                          color: AppColors.textOnDarkSub,
+                          size: 20,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                        onPressed: () =>
+                            setState(() => _sidebarExpanded = !_sidebarExpanded),
+                      ),
                     ],
                   ),
                 ),
