@@ -41,11 +41,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     (label: 'AI Assist', route: '/ai',        icon: Icons.auto_awesome_outlined),
     (label: 'Profile',   route: '/profile',   icon: Icons.person_outlined),
   ];
-  int _indexFromLocation(String location) {
-    for (int i = _navItems.length - 1; i >= 0; i--) {
-      if (_navItems[i].route == '/'
+  int _indexFromLocation(
+      String location,
+      List<({String label, String route, IconData icon})> items) {
+    for (int i = items.length - 1; i >= 0; i--) {
+      if (items[i].route == '/'
           ? location == '/'
-          : location.startsWith(_navItems[i].route)) {
+          : location.startsWith(items[i].route)) {
         return i;
       }
     }
@@ -68,9 +70,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final isMobile  = Responsive.isMobile(context);
     final isTablet  = Responsive.isTablet(context);
     final location       = GoRouterState.of(context).matchedLocation;
-    final selIndex       = _indexFromLocation(location);
-    final bottomSelIndex = _bottomIndexFromLocation(location);
     final user           = ref.watch(currentUserProvider);
+
+    final effectiveNavItems = [
+      ..._navItems,
+      if (user?.role == 'moderator' || user?.role == 'admin')
+        (label: 'Moderation', route: '/moderation', icon: Icons.admin_panel_settings_outlined),
+    ];
+
+    final selIndex       = _indexFromLocation(location, effectiveNavItems);
+    final bottomSelIndex = _bottomIndexFromLocation(location);
 
     if (isMobile) {
       return Scaffold(
@@ -189,7 +198,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    children: _navItems.map((item) {
+                    children: effectiveNavItems.map((item) {
                       final isSelected = location == item.route ||
                           (item.route != '/' && location.startsWith(item.route));
                       return ListTile(
@@ -371,9 +380,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    itemCount: _navItems.length,
+                    itemCount: effectiveNavItems.length,
                     itemBuilder: (context, index) {
-                      final item       = _navItems[index];
+                      final item       = effectiveNavItems[index];
                       final isSelected = selIndex == index;
                       return Tooltip(
                         message: _sidebarExpanded ? '' : item.label,

@@ -22,6 +22,7 @@ import '../../presentation/screens/study_groups/study_groups_screen.dart';
 import '../../presentation/screens/search/search_screen.dart';
 import '../../presentation/screens/legal/privacy_policy_screen.dart';
 import '../../presentation/screens/legal/terms_of_service_screen.dart';
+import '../../presentation/screens/moderation/moderation_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _AuthChangeNotifier(ref);
@@ -116,6 +117,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const StudyGroupsScreen(),
           ),
           GoRoute(path: '/search', name: 'search', builder: (_, __) => const SearchScreen()),
+          GoRoute(
+            path: '/moderation',
+            name: 'moderation',
+            redirect: (context, state) {
+              final auth = ref.read(authProvider);
+              final role = auth.user?.role ?? '';
+              if (role != 'moderator' && role != 'admin') return '/';
+              return null;
+            },
+            builder: (_, __) => const ModerationScreen(),
+          ),
         ],
       ),
     ],

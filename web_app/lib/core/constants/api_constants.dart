@@ -21,6 +21,10 @@ class ApiConstants {
   static const String resources      = '/resources';
   static const String uploadResource = '/resources';
 
+  // Moderation
+  static const String pendingResources = 'https://campuscore-bfrq.onrender.com/api/v1/resources/moderation/pending';
+  static String reviewResource(String id) => 'https://campuscore-bfrq.onrender.com/api/v1/resources/$id/review';
+
   // Community / Q&A
   static const String questions    = '/community/questions';
   static const String postQuestion = '/community/questions';
