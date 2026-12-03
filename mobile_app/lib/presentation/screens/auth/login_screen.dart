@@ -404,16 +404,73 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
 
-                // Register
+                // New to CampusCore?
+                const SizedBox(height: 8),
+                const Row(
+                  children: [
+                    Expanded(child: Divider(color: AppColors.border)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'New to CampusCore?',
+                        style: TextStyle(
+                          color: AppColors.textHint,
+                          fontSize: 13,
+                          fontFamily: 'Nunito',
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: AppColors.border)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => context.go(AppRoutes.register),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 50),
+                    side: const BorderSide(color: AppColors.primary, width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    foregroundColor: AppColors.primary,
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Nunito',
+                    ),
+                  ),
+                  child: const Text('Create an Account'),
+                ),
+
+                // ── Legal footer ─────────────────────────────────────────
+                const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Don't have an account? "),
                     TextButton(
-                      onPressed: () => context.go(AppRoutes.register),
-                      child: const Text('Sign Up'),
+                      onPressed: () => context.push(AppRoutes.privacyPolicy),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textHint,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Nunito',
+                        ),
+                      ),
+                      child: const Text('Privacy Policy'),
+                    ),
+                    const Text('·',
+                        style: TextStyle(
+                            color: AppColors.textHint, fontSize: 12)),
+                    TextButton(
+                      onPressed: () => context.push(AppRoutes.termsOfService),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.textHint,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Nunito',
+                        ),
+                      ),
+                      child: const Text('Terms of Service'),
                     ),
                   ],
                 ),
