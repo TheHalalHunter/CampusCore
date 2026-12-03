@@ -620,6 +620,7 @@ class _ResourceRow extends ConsumerWidget {
     final course   = resource['course']?['code']?.toString() ?? '';
     final resourceId = resource['id']?.toString() ?? '';
     final stellarTxHash = resource['stellarTxHash']?.toString();
+    final userRole = ref.watch(currentUserProvider)?.role ?? '';
 
     final iconData  = _iconFor(fileType);
     final iconColor = _colorFor(fileType);
@@ -677,13 +678,14 @@ class _ResourceRow extends ConsumerWidget {
               onPressed: () => _saveToLibrary(context, ref, resourceId),
             ),
           if (fileUrl != null && fileUrl.isNotEmpty && status == 'approved') ...[
-            IconButton(
-              icon: const Icon(Icons.verified_outlined),
-              color: const Color(0xFF4F46E5),
-              iconSize: isMobile ? 18 : 22,
-              tooltip: 'Verify on Stellar',
-              onPressed: () => _verifyOnStellar(context, ref, resourceId),
-            ),
+            if (userRole == 'admin')
+              IconButton(
+                icon: const Icon(Icons.verified_outlined),
+                color: const Color(0xFF4F46E5),
+                iconSize: isMobile ? 18 : 22,
+                tooltip: 'Verify on Stellar',
+                onPressed: () => _verifyOnStellar(context, ref, resourceId),
+              ),
             IconButton(
               icon: const Icon(Icons.visibility_outlined),
               color: AppColors.success,
