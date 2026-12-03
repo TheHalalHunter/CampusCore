@@ -337,8 +337,27 @@ class _AppShellState extends ConsumerState<AppShell> {
                             ]),
                           ),
                         ),
+                        // Notification bell — right side
+                        _NotifBadge(
+                          child: IconButton(
+                            icon: const Icon(Icons.notifications_outlined,
+                                color: AppColors.textOnDarkSub, size: 20),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            tooltip: 'Notifications',
+                            onPressed: () => context.go('/notifications'),
+                          ),
+                        ),
+                        // Search icon — right side
+                        IconButton(
+                          icon: const Icon(Icons.search, color: AppColors.textOnDarkSub, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          tooltip: 'Search',
+                          onPressed: () => context.go('/search'),
+                        ),
                       ],
-                      // Collapse/expand toggle — always visible on the far right
+                      // Collapse/expand toggle — always on far right
                       IconButton(
                         icon: Icon(
                           _sidebarExpanded
@@ -499,51 +518,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
           // Main content
           Expanded(
-            child: Column(
-              children: [
-                // Top bar with search and notifications
-                Container(
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      Expanded(child: Container()),
-                      // Search
-                      IconButton(
-                        icon: const Icon(Icons.search, color: AppColors.textSecondary),
-                        tooltip: 'Search',
-                        onPressed: () => context.go('/search'),
-                      ),
-                      // Notifications
-                      _NotifBadge(
-                        child: IconButton(
-                          icon: const Icon(Icons.notifications_outlined, color: AppColors.textSecondary),
-                          tooltip: 'Notifications',
-                          onPressed: () => context.go('/notifications'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // User avatar
-                      GestureDetector(
-                        onTap: () => context.go('/profile'),
-                        child: UserAvatar(
-                          avatarUrl: ref.watch(currentUserProvider).valueOrNull?.avatarUrl,
-                          initials: ref.watch(currentUserProvider).valueOrNull?.initials ?? 'ST',
-                          radius: 16,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-                ),
-                Expanded(child: widget.child),
-              ],
-            ),
+            child: widget.child,
           ),
         ],
       ),
