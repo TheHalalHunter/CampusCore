@@ -4,8 +4,11 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../data/models/question_model.dart';
+import '../../../data/models/user_model.dart';
 import '../../providers/community_provider.dart';
 import '../../providers/discussions_provider.dart';
+import '../../providers/user_provider.dart';
+
 class QuestionDetailScreen extends ConsumerStatefulWidget {
   final String questionId;
   const QuestionDetailScreen({super.key, required this.questionId});
@@ -28,6 +31,7 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(questionDetailProvider(widget.questionId));
+    final currentUser = ref.watch(currentUserProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +64,12 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      _QuestionCard(question: detail.question),
+                      _QuestionCard(
+                        question: detail.question,
+                        currentUser: currentUser,
+                        onDelete: () =>
+                            _deleteQuestion(context, detail.question),
+                      ),
                       const SizedBox(height: 20),
                       Row(
                         children: [
@@ -121,7 +130,8 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
                           ),
                         )
                       else
-                        ..._buildSortedAnswers(answers, widget.questionId),
+                        ..._buildSortedAnswers(
+                            answers, widget.questionId, currentUser),
                     ],
                   ),
                 );
@@ -213,19 +223,61 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
     setState(() => _submitting = false);
     if (success) {
       _answerCtrl.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Answer posted!'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Answer posted!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not post answer. Try again.'),
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not post answer. Try again.'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteQuestion(
+      BuildContext context, QuestionModel question) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete'),
+        content: const Text(
+            'Are you sure you want to delete this? This cannot be undone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+            style: TextButton.styleFrom(
+                foregroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final api = ref.read(apiClientProvider);
+      await api.delete(ApiConstants.deleteQuestion(question.id));
+      if (mounted) navigator.pop();
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(const SnackBar(
+          content: Text('Could not delete question. Try again.'),
           backgroundColor: AppColors.error,
-        ),
-      );
+        ));
+      }
     }
   }
 
@@ -266,12 +318,14 @@ class _QuestionDetailScreenState extends ConsumerState<QuestionDetailScreen> {
   }
 }
 
-List<Widget> _buildSortedAnswers(List<AnswerModel> answers, String questionId) {
+List<Widget> _buildSortedAnswers(
+    List<AnswerModel> answers, String questionId, UserModel? currentUser) {
   final verified = answers.where((a) => a.isVerified).toList();
   final unverified = answers.where((a) => !a.isVerified).toList()
     ..sort((a, b) => b.upvoteCount.compareTo(a.upvoteCount));
   return [...verified, ...unverified]
-      .map((a) => _AnswerCard(answer: a, questionId: questionId))
+      .map((a) => _AnswerCard(
+          answer: a, questionId: questionId, currentUser: currentUser))
       .toList();
 }
 
@@ -279,7 +333,20 @@ List<Widget> _buildSortedAnswers(List<AnswerModel> answers, String questionId) {
 
 class _QuestionCard extends ConsumerWidget {
   final QuestionModel question;
-  const _QuestionCard({required this.question});
+  final UserModel? currentUser;
+  final VoidCallback onDelete;
+  const _QuestionCard({
+    required this.question,
+    required this.currentUser,
+    required this.onDelete,
+  });
+
+  bool get _canDelete {
+    if (currentUser == null) return false;
+    return currentUser!.id == question.authorId ||
+        currentUser!.role == 'moderator' ||
+        currentUser!.role == 'admin';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -348,6 +415,18 @@ class _QuestionCard extends ConsumerWidget {
                   fontSize: 12,
                 ),
               ),
+              if (_canDelete) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline,
+                      size: 18, color: AppColors.textHint),
+                  tooltip: 'Delete question',
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  onPressed: onDelete,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -447,7 +526,53 @@ class _QuestionCard extends ConsumerWidget {
 class _AnswerCard extends ConsumerWidget {
   final AnswerModel answer;
   final String questionId;
-  const _AnswerCard({required this.answer, required this.questionId});
+  final UserModel? currentUser;
+  const _AnswerCard(
+      {required this.answer,
+      required this.questionId,
+      required this.currentUser});
+
+  bool get _canDelete {
+    if (currentUser == null) return false;
+    return currentUser!.id == answer.authorId ||
+        currentUser!.role == 'moderator' ||
+        currentUser!.role == 'admin';
+  }
+
+  Future<void> _deleteAnswer(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete'),
+        content: const Text(
+            'Are you sure you want to delete this? This cannot be undone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+            style: TextButton.styleFrom(
+                foregroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final api = ref.read(apiClientProvider);
+      await api.delete(ApiConstants.deleteAnswer(answer.id));
+      ref.invalidate(questionDetailProvider(questionId));
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not delete answer. Try again.'),
+          backgroundColor: AppColors.error,
+        ));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -568,6 +693,19 @@ class _AnswerCard extends ConsumerWidget {
                       size: 16, color: AppColors.textHint),
                 ),
               ),
+              // Delete button
+              if (_canDelete) ...[
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: () => _deleteAnswer(context, ref),
+                  borderRadius: BorderRadius.circular(8),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.delete_outline,
+                        size: 16, color: AppColors.textHint),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
