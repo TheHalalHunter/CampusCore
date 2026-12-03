@@ -31,6 +31,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     (label: 'Connections',   route: '/connections',    icon: Icons.people_alt_outlined),
     (label: 'Study Groups',  route: '/study-groups',   icon: Icons.groups_outlined),
     (label: 'Profile',       route: '/profile',        icon: Icons.person_outlined),
+    (label: 'Settings',      route: '/settings',       icon: Icons.settings_outlined),
   ];
 
   // Primary nav items shown in bottom bar (mobile)

@@ -23,6 +23,7 @@ import '../../presentation/screens/search/search_screen.dart';
 import '../../presentation/screens/legal/privacy_policy_screen.dart';
 import '../../presentation/screens/legal/terms_of_service_screen.dart';
 import '../../presentation/screens/moderation/moderation_screen.dart';
+import '../../presentation/screens/settings/settings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _AuthChangeNotifier(ref);
@@ -127,6 +128,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return null;
             },
             builder: (_, __) => const ModerationScreen(),
+          ),
+          GoRoute(
+            path: '/settings',
+            name: 'settings',
+            builder: (_, __) => const SettingsScreen(),
           ),
         ],
       ),
