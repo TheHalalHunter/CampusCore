@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/router/app_router.dart';
 import '../../../data/models/resource_model.dart';
@@ -234,6 +235,10 @@ class _ResourceCard extends ConsumerWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.w600)),
                     ],
+                    if (resource.stellarTxHash != null) ...[
+                      const SizedBox(width: 8),
+                      _StellarBadge(txHash: resource.stellarTxHash!),
+                    ],
                   ]),
                 ],
               ),
@@ -283,5 +288,45 @@ class _ResourceCard extends ConsumerWidget {
       default:
         return AppColors.textSecondary;
     }
+  }
+}
+
+// ─── Stellar Verified badge ───────────────────────────────────────────────────
+
+class _StellarBadge extends StatelessWidget {
+  final String txHash;
+  const _StellarBadge({required this.txHash});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () async {
+        final uri = Uri.parse(
+            'https://stellar.expert/explorer/testnet/tx/$txHash');
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFF4F46E5),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Text('⚡', style: TextStyle(fontSize: 11)),
+            SizedBox(width: 3),
+            Text(
+              'Stellar Verified',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
