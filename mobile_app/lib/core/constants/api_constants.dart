@@ -97,4 +97,8 @@ class ApiConstants {
   // Personal Library
   static const String library = '/library';
   static String libraryRemove(String resourceId) => '/library/$resourceId';
+
+  // Moderation
+  static const String pendingResources = '/resources/moderation/pending';
+  static String reviewResource(String id) => '/resources/$id/review';
 }
