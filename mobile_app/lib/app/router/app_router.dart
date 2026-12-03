@@ -33,6 +33,7 @@ import '../../presentation/screens/study_groups/study_groups_screen.dart';
 import '../../presentation/screens/legal/privacy_policy_screen.dart';
 import '../../presentation/screens/legal/terms_of_service_screen.dart';
 import '../../presentation/screens/moderation/moderation_screen.dart';
+import '../../presentation/screens/settings/settings_screen.dart';
 import '../../presentation/providers/user_provider.dart';
 import '../../presentation/providers/notifications_provider.dart';
 import '../../app/theme/app_theme.dart';
@@ -146,6 +147,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.privacyPolicy,   builder: (_, __) => const PrivacyPolicyScreen()),
       GoRoute(path: AppRoutes.termsOfService,  builder: (_, __) => const TermsOfServiceScreen()),
       GoRoute(path: AppRoutes.moderation,      builder: (_, __) => const ModerationScreen()),
+      GoRoute(path: AppRoutes.settings,        builder: (_, __) => const SettingsScreen()),
       GoRoute(
         path: '${AppRoutes.discussions}/:threadId',
         builder: (_, state) => ThreadDetailScreen(threadId: state.pathParameters['threadId']!),
@@ -186,6 +188,7 @@ class AppRoutes {
   static const String privacyPolicy  = '/privacy-policy';
   static const String termsOfService = '/terms-of-service';
   static const String moderation     = '/moderation';
+  static const String settings       = '/settings';
 }
 
 /// Bottom navigation shell with AppBar and Drawer
@@ -365,6 +368,7 @@ class _AppDrawer extends ConsumerWidget {
                 _DrawerItem(icon: Icons.notifications_outlined,     label: 'Notifications', route: AppRoutes.notifications, drawerContext: context),
                 if (user != null && (user.role == 'moderator' || user.role == 'admin'))
                   _DrawerItem(icon: Icons.shield_outlined,           label: 'Moderation',    route: AppRoutes.moderation,    drawerContext: context),
+                _DrawerItem(icon: Icons.settings_outlined,           label: 'Settings',      route: AppRoutes.settings,      drawerContext: context),
                 _DrawerItem(icon: Icons.person_outline,             label: 'Profile',       route: AppRoutes.profile,       drawerContext: context),
               ],
             ),
