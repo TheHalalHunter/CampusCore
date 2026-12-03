@@ -12,9 +12,8 @@ export class DepartmentsService {
 
   findAll(filter?: { universityId?: string; universityName?: string }): Promise<Department[]> {
     const where: any = { isActive: true };
-    if (filter?.universityId) where.universityId = filter.universityId;
     if (filter?.universityName) where.universityName = filter.universityName;
-    return this.repo.find({ where });
+    return this.repo.find({ where, order: { name: 'ASC' } });
   }
 
   async findOne(id: string): Promise<Department> {
