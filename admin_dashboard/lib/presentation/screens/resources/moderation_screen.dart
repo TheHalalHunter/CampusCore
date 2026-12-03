@@ -1089,22 +1089,11 @@ class _PendingCard extends StatelessWidget {
                 onPressed: () async {
                   final uri = Uri.tryParse(resource.fileUrl);
                   if (uri != null) {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: const Text('File URL'),
-                        content: SelectableText(resource.fileUrl),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text('Close')),
-                        ],
-                      ),
-                    );
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
                   }
                 },
                 icon: const Icon(Icons.visibility_outlined, size: 16),
-                label: const Text('View URL'),
+                label: const Text('Preview Document'),
               ),
               const SizedBox(width: 8),
               // Edit button
