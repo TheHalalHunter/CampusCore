@@ -294,7 +294,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     color: AppColors.navyDark,
                     border: Border(bottom: BorderSide(color: Color(0x22FFFFFF))),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: _sidebarExpanded ? 16 : 8),
                   child: Row(
                     children: [
                       Container(
