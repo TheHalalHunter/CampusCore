@@ -50,6 +50,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       await adminApi.patch(
           '/community/flagged/${item.type}/${item.id}/resolve');
       ref.invalidate(flaggedContentProvider);
+      if (mounted) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+            'Report resolved.',
+            style: TextStyle(fontFamily: 'Nunito'),
+          ),
+          backgroundColor: AdminColors.success,
+        ));
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

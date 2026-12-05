@@ -100,6 +100,15 @@ class AdminAuthNotifier extends StateNotifier<AdminAuthState> {
     state = const AdminAuthState();
   }
 
+  /// Marks the session as unauthenticated when the API client reports a 401
+  /// (expired token). The router listens to this and redirects to login, so
+  /// screens never get stuck refreshing data with a dead token.
+  void sessionExpired() {
+    if (state.isAuthenticated) {
+      state = const AdminAuthState();
+    }
+  }
+
   String _firebaseMsg(String code) {
     switch (code) {
       case 'user-not-found':

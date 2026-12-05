@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers/admin_auth_provider.dart';
+import '../../core/utils/api_client.dart';
 import '../../presentation/screens/auth/admin_login_screen.dart';
 import '../../presentation/screens/dashboard/dashboard_screen.dart';
 import '../../presentation/screens/users/users_screen.dart';
@@ -37,6 +38,13 @@ class _AuthNotifierBridge extends ChangeNotifier {
 
 final adminRouterProvider = Provider<GoRouter>((ref) {
   final bridge = _AuthNotifierBridge(ref);
+
+  // When the backend rejects the stored token (401), the API client clears
+  // it and fires this — the auth state flips to unauthenticated, the bridge
+  // notifies the router and the user is redirected to the login screen
+  // instead of being left on a blank, data-less screen.
+  adminApi.onSessionExpired =
+      () => ref.read(adminAuthProvider.notifier).sessionExpired();
 
   final router = GoRouter(
     initialLocation: AdminRoutes.login,
@@ -97,7 +105,10 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  ref.onDispose(bridge.dispose);
+  ref.onDispose(() {
+    bridge.dispose();
+    adminApi.onSessionExpired = null;
+  });
   return router;
 });
 

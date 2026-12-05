@@ -8,6 +8,12 @@ class AdminApiClient {
   );
   late final Dio _dio;
 
+  /// Called when a request comes back 401 (expired/invalid token) after the
+  /// stored token has been cleared. The router wires this to the auth
+  /// notifier so the app redirects to the login screen instead of leaving
+  /// every screen stuck in a failed, blank state.
+  void Function()? onSessionExpired;
+
   AdminApiClient() {
     _dio = Dio(BaseOptions(
       baseUrl: baseUrl,
@@ -26,10 +32,14 @@ class AdminApiClient {
         return handler.next(options);
       },
       onError: (error, handler) async {
-        if (error.response?.statusCode == 401) {
-          // Token expired — clear it so the router redirects to login
+        final isAuthPath =
+            error.requestOptions.path.contains('/auth/');
+        if (error.response?.statusCode == 401 && !isAuthPath) {
+          // Token expired — clear it and notify the app so the router
+          // redirects to login instead of leaving a blank screen.
           final prefs = await SharedPreferences.getInstance();
           await prefs.remove('admin_token');
+          onSessionExpired?.call();
         }
         return handler.next(error);
       },

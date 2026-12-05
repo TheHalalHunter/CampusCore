@@ -256,8 +256,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                                 Icons.more_vert,
                                                 size: 16),
                                             onPressed: () =>
-                                                _showChangeRoleDialog(
-                                                    context, u),
+                                                _showChangeRoleDialog(u),
                                             padding: EdgeInsets.zero,
                                             constraints:
                                                 const BoxConstraints(
@@ -329,8 +328,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                           size: 18),
                                       tooltip: 'Change role',
                                       onPressed: () =>
-                                          _showChangeRoleDialog(
-                                              context, u),
+                                          _showChangeRoleDialog(u),
                                     ),
                                   ],
                                 )),
@@ -352,45 +350,78 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final endpoint = u.isActive
         ? '/admin/users/${u.id}/suspend'
         : '/admin/users/${u.id}/activate';
+    final suspending = u.isActive;
     try {
       await adminApi.patch(endpoint);
+      // Refresh the list so the new status shows immediately.
       ref.invalidate(adminUsersProvider);
+      if (mounted) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(suspending
+                ? '${u.fullName} suspended.'
+                : '${u.fullName} activated.'),
+            backgroundColor:
+                suspending ? AdminColors.warning : AdminColors.success,
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) {
         // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not update user status. Please try again.')),
+          const SnackBar(
+              content:
+                  Text('Could not update user status. Please try again.')),
         );
       }
     }
   }
 
-  void _showChangeRoleDialog(BuildContext context, AdminUser u) {
+  Future<void> _changeRole(AdminUser u, String role) async {
+    try {
+      await adminApi.patch(
+        '/admin/users/${u.id}/role',
+        data: {'role': role.toLowerCase()},
+      );
+      // Refresh the list so the new role shows immediately.
+      ref.invalidate(adminUsersProvider);
+      if (mounted) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${u.fullName} is now $role.'),
+            backgroundColor: AdminColors.success,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Could not change role. Please try again.')),
+        );
+      }
+    }
+  }
+
+  void _showChangeRoleDialog(AdminUser u) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: Text('Change Role — ${u.fullName}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: ['Student', 'Moderator', 'Lecturer', 'Admin']
               .map((r) => ListTile(
                     title: Text(r),
-                    onTap: () async {
-                      Navigator.pop(context);
-                      try {
-                        await adminApi.patch(
-                          '/admin/users/${u.id}/role',
-                          data: {'role': r.toLowerCase()},
-                        );
-                        ref.invalidate(adminUsersProvider);
-                      } catch (_) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Could not change role. Please try again.')),
-                          );
-                        }
-                      }
+                    onTap: () {
+                      // Close only the dialog, then update in the
+                      // background — the screen stays where it is.
+                      Navigator.pop(ctx);
+                      _changeRole(u, r);
                     },
                   ))
               .toList(),
