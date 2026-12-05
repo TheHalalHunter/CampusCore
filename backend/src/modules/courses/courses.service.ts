@@ -1,21 +1,38 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { Course } from './entities/course.entity';
 
 @Injectable()
 export class CoursesService {
+  private readonly logger = new Logger(CoursesService.name);
+
   constructor(
     @InjectRepository(Course)
     private readonly repo: Repository<Course>,
+    private readonly dataSource: DataSource,
   ) {}
 
   /** All active courses for a department — accessible to every student regardless of level */
-  findByDepartment(departmentId: string): Promise<Course[]> {
-    return this.repo.find({
+  async findByDepartment(departmentId: string): Promise<Course[]> {
+    // Try TypeORM first
+    const results = await this.repo.find({
       where: { departmentId, isActive: true },
       order: { academicLevel: 'ASC', semester: 'ASC' },
     });
+    this.logger.log(`findByDepartment(${departmentId}) → ${results.length} courses via TypeORM`);
+
+    if (results.length === 0) {
+      // Fallback: raw SQL to debug
+      const raw = await this.dataSource.query(
+        `SELECT * FROM courses WHERE department_id = $1 AND is_active = true ORDER BY academic_level ASC, semester ASC`,
+        [departmentId],
+      );
+      this.logger.log(`findByDepartment raw SQL → ${raw.length} courses`);
+      return raw;
+    }
+    return results;
   }
 
   /** Filter by level — e.g. a 500L student browsing 200L courses to download past questions */
