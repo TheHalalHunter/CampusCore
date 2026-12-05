@@ -275,6 +275,8 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                           },
                         )
                       : SingleChildScrollView(
+                          scrollDirection: Axis.vertical,
+                          child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: DataTable(
                             headingRowColor: WidgetStateProperty.all(
@@ -335,6 +337,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                               ]);
                             }).toList(),
                           ),
+                        ),
                         ),
                 );
               },
