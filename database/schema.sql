@@ -84,7 +84,7 @@ CREATE TABLE resources (
   file_size      INTEGER,
   type           resource_type NOT NULL DEFAULT 'other',
   status         resource_status NOT NULL DEFAULT 'pending',
-  course_id      UUID NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  course_id      UUID NOT NULL REFERENCES courses(id) ON DELETE RESTRICT,
   uploader_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   reviewed_by    UUID REFERENCES users(id) ON DELETE SET NULL,
   review_note    TEXT,
