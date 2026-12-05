@@ -120,7 +120,10 @@ class DashboardScreen extends ConsumerWidget {
           // Users by role — animated horizontal progress bars
           statsAsync.when(
             data: (stats) {
-              final byRole = stats['byRole'] as List? ?? [];
+              final byRole = (stats['byRole'] as List? ?? [])
+                  .where((r) =>
+                      (r as Map)['role']?.toString().toLowerCase() != 'admin')
+                  .toList();
               return _UsersByRoleCard(byRole: byRole);
             },
             loading: () => const SizedBox(

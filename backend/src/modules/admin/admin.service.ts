@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { UserRole } from '../users/enums/user-role.enum';
 import { Resource, ResourceStatus } from '../resources/entities/resource.entity';
@@ -27,14 +27,17 @@ export class AdminService {
   ) {}
 
   async getPlatformStats(): Promise<object> {
-    const totalUsers = await this.usersRepo.count();
+    const totalUsers = await this.usersRepo.count({
+      where: { role: Not(UserRole.ADMIN) },
+    });
     const activeUsers = await this.usersRepo.count({
-      where: { isActive: true },
+      where: { isActive: true, role: Not(UserRole.ADMIN) },
     });
     const byRole = await this.usersRepo
       .createQueryBuilder('u')
       .select('u.role', 'role')
       .addSelect('COUNT(*)', 'count')
+      .where('u.role != :adminRole', { adminRole: UserRole.ADMIN })
       .groupBy('u.role')
       .getRawMany();
 
@@ -43,6 +46,7 @@ export class AdminService {
 
   async getAllUsers(page = 1, limit = 20): Promise<{ users: User[]; total: number }> {
     const [users, total] = await this.usersRepo.findAndCount({
+      where: { role: Not(UserRole.ADMIN) },
       skip: (page - 1) * limit,
       take: limit,
       order: { createdAt: 'DESC' },
@@ -87,21 +91,24 @@ export class AdminService {
       signupsPerDayRaw,
       usersByRoleRaw,
     ] = await Promise.all([
-      this.usersRepo.count(),
+      this.usersRepo.count({ where: { role: Not(UserRole.ADMIN) } }),
 
       this.usersRepo
         .createQueryBuilder('u')
         .where('u.created_at >= :todayStart', { todayStart })
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .getCount(),
 
       this.usersRepo
         .createQueryBuilder('u')
         .where('u.created_at >= :weekStart', { weekStart })
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .getCount(),
 
       this.usersRepo
         .createQueryBuilder('u')
         .where('u.last_seen_at >= :todayStart', { todayStart })
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .getCount(),
 
       this.resourcesRepo.count(),
@@ -122,6 +129,7 @@ export class AdminService {
         .select('d.name', 'name')
         .addSelect('COUNT(u.id)', 'userCount')
         .where('u.department_id IS NOT NULL')
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .groupBy('d.id')
         .addGroupBy('d.name')
         .orderBy('COUNT(u.id)', 'DESC')
@@ -133,6 +141,7 @@ export class AdminService {
         .select('u.academic_level', 'level')
         .addSelect('COUNT(*)', 'count')
         .where('u.academic_level IS NOT NULL')
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .groupBy('u.academic_level')
         .orderBy('u.academic_level', 'ASC')
         .getRawMany(),
@@ -151,6 +160,7 @@ export class AdminService {
         .select("TO_CHAR(DATE(u.created_at), 'YYYY-MM-DD')", 'date')
         .addSelect('COUNT(*)', 'count')
         .where('u.created_at >= :sevenDaysAgo', { sevenDaysAgo })
+        .andWhere('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .groupBy('DATE(u.created_at)')
         .orderBy('DATE(u.created_at)', 'ASC')
         .getRawMany(),
@@ -159,6 +169,7 @@ export class AdminService {
         .createQueryBuilder('u')
         .select('u.role', 'role')
         .addSelect('COUNT(*)', 'count')
+        .where('u.role != :adminRole', { adminRole: UserRole.ADMIN })
         .groupBy('u.role')
         .getRawMany(),
     ]);

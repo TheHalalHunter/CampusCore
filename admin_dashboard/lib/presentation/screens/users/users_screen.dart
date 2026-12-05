@@ -16,7 +16,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   String _searchQuery = '';
   String _roleFilter = 'All';
 
-  final _roleOptions = ['All', 'Student', 'Moderator', 'Lecturer', 'Admin'];
+  final _roleOptions = ['All', 'Student', 'Moderator', 'Lecturer'];
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +138,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
               ),
               data: (users) {
                 final filtered = users.where((u) {
+                  if (u.role.toLowerCase() == 'admin') return false;
                   final matchSearch = _searchQuery.isEmpty ||
                       u.fullName
                           .toLowerCase()
