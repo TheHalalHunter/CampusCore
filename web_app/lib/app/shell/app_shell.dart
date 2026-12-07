@@ -345,26 +345,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           onPressed: () => setState(() => _sidebarExpanded = false),
                         ),
-                        // Notification bell — far right
-                        _NotifBadge(
-                          child: IconButton(
-                            icon: const Icon(Icons.notifications_outlined,
-                                color: AppColors.textOnDarkSub, size: 20),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                            tooltip: 'Notifications',
-                            onPressed: () => context.go('/notifications'),
-                          ),
-                        ),
-                        // Search icon — far right
-                        IconButton(
-                          icon: const Icon(Icons.search,
-                              color: AppColors.textOnDarkSub, size: 20),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                          tooltip: 'Search',
-                          onPressed: () => context.go('/search'),
-                        ),
                       ] else ...[
                         // When collapsed show expand chevron only
                         IconButton(
@@ -522,7 +502,39 @@ class _AppShellState extends ConsumerState<AppShell> {
 
           // Main content
           Expanded(
-            child: widget.child,
+            child: Column(
+              children: [
+                // Top bar
+                Container(
+                  height: 64,
+                  decoration: const BoxDecoration(
+                    color: AppColors.navyDark,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    children: [
+                      Expanded(child: Container()),
+                      // Search
+                      IconButton(
+                        icon: const Icon(Icons.search, color: Colors.white),
+                        tooltip: 'Search',
+                        onPressed: () => context.go('/search'),
+                      ),
+                      // Notifications
+                      _NotifBadge(
+                        child: IconButton(
+                          icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+                          tooltip: 'Notifications',
+                          onPressed: () => context.go('/notifications'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ),
+                Expanded(child: widget.child),
+              ],
+            ),
           ),
         ],
       ),
