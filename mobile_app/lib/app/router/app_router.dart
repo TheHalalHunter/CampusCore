@@ -340,7 +340,8 @@ class _AppDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider).valueOrNull;
     return Drawer(
-      child: Column(
+      child: SafeArea(
+        child: Column(
         children: [
           const DrawerHeader(
             decoration: BoxDecoration(color: AppColors.navyDark),
@@ -383,6 +384,7 @@ class _AppDrawer extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
