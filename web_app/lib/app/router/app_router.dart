@@ -36,8 +36,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isLogin = state.matchedLocation == '/login';
       final isPublic = isLogin ||
           state.matchedLocation == '/verify-email' ||
-          state.matchedLocation == '/privacy-policy' ||
-          state.matchedLocation == '/terms-of-service';
+          state.matchedLocation.startsWith('/privacy-policy') ||
+          state.matchedLocation.startsWith('/terms-of-service');
 
       if (!auth.initialized) return null;
       if (!auth.isAuthenticated && !isPublic) return '/login';
