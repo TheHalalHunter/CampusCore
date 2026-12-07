@@ -213,6 +213,12 @@ class MainShell extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.navyDark,
         foregroundColor: Colors.white,
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
         automaticallyImplyLeading: false,
         title: const Row(
           children: [
@@ -273,14 +279,8 @@ class MainShell extends ConsumerWidget {
               ),
             ],
           ),
-          // Drawer toggle on the RIGHT side
-          Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu, color: Colors.white),
-              tooltip: 'Menu',
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ),
+        ],
+      ),          ),
         ],
       ),
       drawer: const _AppDrawer(),

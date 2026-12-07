@@ -345,7 +345,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           onPressed: () => setState(() => _sidebarExpanded = false),
                         ),
-                        const Spacer(),
                         // Notification bell — far right
                         _NotifBadge(
                           child: IconButton(
