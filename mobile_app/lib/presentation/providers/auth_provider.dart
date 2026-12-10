@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
+import '../../core/storage/offline_cache.dart';
 import '../../core/constants/api_constants.dart';
 import '../providers/user_provider.dart';
 
@@ -123,7 +124,8 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
     if (!kIsWeb) {
       try { await GoogleSignIn().signOut(); } catch (_) {}
     }
-    ref.read(tokenStorageProvider).clear();
+    await ref.read(tokenStorageProvider).clear();
+    await OfflineCache.clear();
     ref.invalidate(currentUserProvider);
     state = const AsyncValue.data(null);
   }

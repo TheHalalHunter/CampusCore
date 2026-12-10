@@ -3,10 +3,15 @@ import '../../data/models/user_model.dart';
 import '../../core/network/api_client.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/storage/offline_cache.dart';
+import '../../core/storage/token_storage.dart';
 import '../../core/services/cache_service.dart';
 
 /// Fetches the current logged-in user's profile from the backend.
 final currentUserProvider = FutureProvider<UserModel?>((ref) async {
+  // Guard: no token means no session — skip cache and network entirely.
+  final token = await ref.read(tokenStorageProvider).getAccessToken();
+  if (token == null) return null;
+
   const cacheKey = 'profile';
 
   // Return fresh cache immediately without hitting the network.
