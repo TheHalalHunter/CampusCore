@@ -280,8 +280,6 @@ class MainShell extends ConsumerWidget {
             ],
           ),
         ],
-      ),          ),
-        ],
       ),
       drawer: const _AppDrawer(),
       body: Column(
