@@ -177,10 +177,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(authProvider.notifier).signInWithGoogle();
-      // Await the refreshed user profile before navigating so the router
-      // guard sees a non-null user and does not redirect back to onboarding.
-      await ref.read(currentUserProvider.future);
-      if (mounted) context.go(AppRoutes.home);
+      if (mounted) {
+        // Await the refreshed user profile before navigating so the router
+        // guard sees a non-null user and does not redirect back to onboarding.
+        await ref.read(currentUserProvider.future);
+        if (mounted) context.go(AppRoutes.home);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

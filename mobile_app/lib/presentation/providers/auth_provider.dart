@@ -155,6 +155,9 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
       final tokenStorage = ref.read(tokenStorageProvider);
       await tokenStorage.saveAccessToken(response.data['data']['accessToken']);
       await tokenStorage.saveRefreshToken(response.data['data']['refreshToken']);
+      // Clear cached profile so a re-login (or first login after register)
+      // always fetches fresh data — mirrors the same clear in _exchangeFirebaseToken.
+      await OfflineCache.remove('profile');
       // FCM is initialized by the authStateProvider listener in app.dart
       // Refresh user profile so router guard picks it up
       ref.invalidate(currentUserProvider);
