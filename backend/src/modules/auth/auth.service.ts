@@ -19,6 +19,69 @@ import { TelegramService } from '../notifications/telegram.service';
 import { EmailService } from './email.service';
 
 /**
+ * TLDs that are typos / misspellings of common TLDs and should never appear
+ * in real email addresses.
+ */
+const SUSPICIOUS_TLDS = new Set([
+  'con',
+  'cmo',
+  'ocm',
+  'cpm',
+  'comm',
+  'co m',
+  'gmal',
+  'gnail',
+  'gmial',
+]);
+
+/**
+ * Validates an email address beyond basic format checking.
+ *
+ * Rules enforced:
+ *  1. No spaces anywhere.
+ *  2. Exactly one @ symbol.
+ *  3. Domain part contains at least one dot.
+ *  4. TLD is 2–6 characters long.
+ *  5. TLD is not in the known-suspicious (commonly mistyped) list.
+ *
+ * Returns null when the email is valid, or an error message string when invalid.
+ * Note: edu.ng and ac.ng are valid TLDs and pass all checks.
+ */
+function validateEmailTld(email: string): string | null {
+  // 1. No spaces
+  if (email.includes(' ')) {
+    return 'Invalid email address. Please check your email and try again.';
+  }
+
+  // 2. Exactly one @
+  const parts = email.split('@');
+  if (parts.length !== 2) {
+    return 'Invalid email address. Please check your email and try again.';
+  }
+
+  const domain = parts[1].toLowerCase();
+
+  // 3. Domain must contain at least one dot
+  if (!domain.includes('.')) {
+    return 'Invalid email address. Please check your email and try again.';
+  }
+
+  // 4. Extract TLD (last segment after the final dot)
+  const tld = domain.split('.').pop() ?? '';
+
+  if (tld.length < 2 || tld.length > 6) {
+    return 'Invalid email address. Please check your email and try again.';
+  }
+
+  // 5. Suspicious / mistyped TLD
+  if (SUSPICIOUS_TLDS.has(tld)) {
+    return 'Invalid email address. Please check your email and try again.';
+  }
+
+  return null;
+}
+
+/**
  * Well-known disposable / temporary email domains.
  * Defined at module level to avoid re-creating the Set on every request.
  */
@@ -174,6 +237,20 @@ export class AuthService {
 
     const { uid, email, name } = decodedToken;
     if (!email) throw new BadRequestException('Email is required');
+
+    // Block invalid / suspicious TLDs (e.g. .con, .cmo typos) — runs before
+    // the disposable-domain check so format errors surface first.
+    const tldError = validateEmailTld(email);
+    if (tldError) {
+      this.telegramService
+        .sendAlert(
+          `⚠️ Suspicious TLD Registration Attempt\nEmail: ${email}\nIP: ${ip ?? 'unknown'}\nTime: ${new Date().toUTCString()}`,
+        )
+        .catch(() => {
+          /* already logged inside sendAlert */
+        });
+      throw new BadRequestException(tldError);
+    }
 
     // Block disposable email domains (Task 3)
     const emailDomain = email.split('@')[1]?.toLowerCase();
