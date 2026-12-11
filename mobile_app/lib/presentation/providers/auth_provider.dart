@@ -120,7 +120,9 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
   }
 
   Future<void> signOut() async {
-    await FirebaseAuth.instance.signOut();
+    // Clear auth state and cached data first so the router guard sees a
+    // logged-out user as soon as the provider is invalidated.
+    try { await FirebaseAuth.instance.signOut(); } catch (_) {}
     if (!kIsWeb) {
       try { await GoogleSignIn().signOut(); } catch (_) {}
     }
@@ -176,6 +178,10 @@ class AuthNotifier extends Notifier<AsyncValue<User?>> {
       final tokenStorage = ref.read(tokenStorageProvider);
       await tokenStorage.saveAccessToken(response.data['data']['accessToken']);
       await tokenStorage.saveRefreshToken(response.data['data']['refreshToken']);
+      // Clear the cached profile so the next read fetches fresh data for this
+      // user — prevents a stale profile (e.g. wrong department) being shown
+      // when switching accounts or logging in after a previous session.
+      await OfflineCache.remove('profile');
       // FCM is initialized by the authStateProvider listener in app.dart
       // Refresh user profile so router guard picks it up
       ref.invalidate(currentUserProvider);

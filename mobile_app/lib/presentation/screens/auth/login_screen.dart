@@ -7,6 +7,7 @@ import '../../../app/router/app_router.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/user_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -48,7 +49,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _showResendBanner = false;
           _verifyEmailError = null;
         });
-        context.go(AppRoutes.home);
+        // Await the refreshed user profile so the router guard sees a
+        // non-null user before we navigate — without this, the guard reads
+        // the provider while it is still loading and redirects back to
+        // onboarding.
+        await ref.read(currentUserProvider.future);
+        if (mounted) context.go(AppRoutes.home);
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
@@ -171,6 +177,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(authProvider.notifier).signInWithGoogle();
+      // Await the refreshed user profile before navigating so the router
+      // guard sees a non-null user and does not redirect back to onboarding.
+      await ref.read(currentUserProvider.future);
       if (mounted) context.go(AppRoutes.home);
     } catch (e) {
       if (mounted) {
