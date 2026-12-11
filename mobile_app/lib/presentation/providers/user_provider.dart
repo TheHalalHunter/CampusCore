@@ -14,13 +14,8 @@ final currentUserProvider = FutureProvider<UserModel?>((ref) async {
 
   const cacheKey = 'profile';
 
-  // Return fresh cache immediately without hitting the network.
-  if (OfflineCache.isFresh(cacheKey, maxAge: CacheService.kProfileTtl)) {
-    final cached = OfflineCache.get<Map<String, dynamic>>(cacheKey);
-    if (cached != null) {
-      return UserModel.fromJson(cached);
-    }
-  }
+  // Always fetch fresh on first load after login — skip cache check
+  // Cache is only used as a fallback when network fails
 
   try {
     final api = ref.read(apiClientProvider);
